@@ -1,0 +1,30 @@
+{
+  "theme": "auto",
+  "enabledPlugins": {
+    "clangd-lsp@claude-plugins-official": true
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(jq -r '.message // \"Claude needs your attention\"'); notify-send -a 'Claude Code' -u critical -i dialog-warning 'Claude Code' \"$m\" 2>/dev/null; (paplay /usr/share/sounds/freedesktop/stereo/message-new-instant.oga >/dev/null 2>&1 &); true",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notify-send -a 'Claude Code' -i dialog-information 'Claude Code' \"Task finished — $(basename \"$PWD\")\" 2>/dev/null; (paplay /usr/share/sounds/freedesktop/stereo/complete.oga >/dev/null 2>&1 &); true",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

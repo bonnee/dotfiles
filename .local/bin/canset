@@ -1,9 +1,10 @@
 #!/bin/sh
+# Usage: canset <iface> <bitrate> [extra ip-link can options...]
+# Bus-off auto-recovery defaults to 100 ms; override with e.g. "restart-ms 0".
 
 can="$1"
 bitrate="$2"
 
 shift 2
 
-sudo ip link set "$can" type can bitrate "$bitrate" "$@"
-
+sudo ip link set "$can" type can bitrate "$bitrate" restart-ms 100 "$@"

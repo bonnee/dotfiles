@@ -44,10 +44,10 @@ set backspace=indent,eol,start	" Backspace behaviour
 filetype on
 syntax on
 
-call plug#begin()
-
-Plug 'neoclide/coc.nvim', {'branch': 'release'}
-
-autocmd FileType json syntax match Comment +\/\/.\+$+
-
-call plug#end()
+"call plug#begin()
+"
+"Plug 'neoclide/coc.nvim', {'branch': 'release'}
+"
+"autocmd FileType json syntax match Comment +\/\/.\+$+
+"
+"call plug#end()

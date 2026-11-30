@@ -4,7 +4,7 @@
     "position": "bottom",
     "modules-left": ["sway/workspaces","sway/mode","sway/window"],
     "modules-center": [],
-    "modules-right": ["tray","idle_inhibitor","group/audio","cpu","temperature","load","memory","custom/rclone","custom/timew","clock"],
+    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","cpu","temperature","load","memory","custom/rclone","clock"],
     "sway/window": {
         "max-length": 192
     },

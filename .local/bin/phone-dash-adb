@@ -68,16 +68,28 @@ wait_for_phone() {
     done
 }
 
+# USB device number of the phone's current connection: it changes on every
+# (re)plug or USB reset, so a new connection may retry tethering at once.
+usb_devnum() {
+    for d in /sys/bus/usb/devices/*; do
+        [ "$(cat "$d/serial" 2>/dev/null)" = "$ANDROID_SERIAL" ] && { cat "$d/devnum"; return; }
+    done
+}
+
 last_tether_try=0
+last_tether_dev=
 ensure_tether() {
     # Returns 1 if it switched the USB mode (adb drops; caller re-loops).
     [ "$TETHER" = 1 ] || return 0
     adb shell getprop sys.usb.config | grep -q rndis && return 0
     now=$(date +%s)
-    # At most one attempt a minute: Android drops tethering on every USB
-    # hiccup and re-enabling takes ~1 s, but a mode that won't stick mustn't loop.
-    [ $((now - last_tether_try)) -ge 60 ] || return 0
+    dev=$(usb_devnum)
+    # Android drops tethering on every replug or USB hiccup; re-enabling takes
+    # ~1 s. Try at once on a new connection; on the same one at most once a
+    # minute, so a mode that won't stick can't loop.
+    [ "$dev" != "$last_tether_dev" ] || [ $((now - last_tether_try)) -ge 60 ] || return 0
     last_tether_try=$now
+    last_tether_dev=$dev
     log "USB tethering is off: switching it on"
     # Same USB mode the Settings "USB tethering" toggle sets; the tethering
     # service starts IP serving on its own once RNDIS is configured.

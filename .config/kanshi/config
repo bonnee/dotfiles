@@ -85,3 +85,11 @@ profile desk_phone {
   output HEADLESS-1 position 3325,1440 scale 3.70 transform normal
 }
 
+profile {
+    output DP-1 position 1920,0 mode 1920x1080@60.0000 scale 1.00 transform normal
+    output eDP-1 position 0,0 mode 1920x1080@60.0080 scale 1.00 transform normal
+}
+profile {
+    output HDMI-A-2 position 1920,0 mode 2560x1440@59.9510 scale 1.00 transform normal
+    output eDP-1 position 0,0 mode 1920x1080@60.0080 scale 1.00 transform normal
+}

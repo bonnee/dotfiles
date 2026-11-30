@@ -8,6 +8,7 @@ user_pref("intl.date_time.pattern_override.time_full", "yyyy-MM-dd HH:mm Z z");
 user_pref("intl.date_time.pattern_override.time_long", "yyyy-MM-dd HH:mm v");
 user_pref("intl.date_time.pattern_override.time_medium", "HH:mm");
 user_pref("intl.date_time.pattern_override.time_short", "HH:mm");
+user_pref("network.http.response.timeout", 0);
 
 // Show history before suggestions in URL bar
 user_pref("browser.urlbar.showSearchSuggestionsFirst", false);

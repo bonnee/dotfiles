@@ -21,7 +21,7 @@
 @define-color base_color mix(@color0, @color15, 0);
 @define-color fg_color @color15;
 @define-color text_color @color15;
-@define-color selected_fg_color @color15;
+@define-color selected_fg_color @color0;
 @define-color tooltip_fg_color @color15;
 
 /* colormap actually used by the theme, to be overridden in other css files */
@@ -47,7 +47,7 @@
 @define-color question_bg_color @theme_selected_bg_color;
 @define-color error_fg_color @text_color;
 @define-color error_bg_color #f52400;
-@define-color link_color mix (@theme_selected_bg_color, black, 0.15);
+@define-color link_color @color4;
 @define-color success_color #53a93f;
 @define-color warning_color #f57900;
 @define-color error_color #f52400;

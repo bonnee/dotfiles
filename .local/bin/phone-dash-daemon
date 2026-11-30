@@ -13,8 +13,6 @@ outputs):
   * A kiosk window that shows up anywhere else is moved where it belongs.
   * The "phone" mark (set by phone-dash-send) is dropped from a window that
     is no longer on the phone.
-  * The phone seat's cursor is parked on the phone screen (at start and when
-    input devices are added) so it never lingers on a monitor.
   * The phone screen follows the monitors: all real outputs powered off ->
     phone screen off; any back on -> phone screen on (phone-dash-power).
 
@@ -31,7 +29,6 @@ DASH_WS = "11:dash"
 DASH_BG_WS = "11:dash-bg"
 HASS_APP_ID = "hass-dash-ff"
 MARK = "phone"
-PHONE_OUTPUT = "HEADLESS-1"
 POLL_INTERVAL = 1.0
 
 lock = threading.Lock()
@@ -98,23 +95,6 @@ def follow_monitors(ipc):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def park_cursor(ipc, event=None):
-    """Put the phone seat's cursor in the middle of the phone screen. A new
-    seat's cursor starts at the layout's top-left (on a monitor) and touch
-    doesn't move it, so it could linger there as a phantom pointer. Run at
-    start and when an input device is added (Sunshine adds its devices when
-    a stream starts)."""
-    if event is not None and getattr(event, "change", "") != "added":
-        return
-    try:
-        o = next((o for o in ipc.get_outputs() if o.name == PHONE_OUTPUT), None)
-        if o:
-            ipc.command(f"seat phone cursor set {o.rect.x + o.rect.width // 2} "
-                        f"{o.rect.y + o.rect.height // 2}")
-    except Exception as ex:
-        log(f"park cursor: {ex!r}")
-
-
 def tick(ipc, _event=None):
     with lock:
         try:
@@ -128,9 +108,7 @@ def main():
     ipc = i3ipc.Connection()
     for ev in (i3ipc.Event.WINDOW, i3ipc.Event.WORKSPACE, i3ipc.Event.OUTPUT):
         ipc.on(ev, tick)
-    ipc.on(i3ipc.Event.INPUT, park_cursor)
     tick(ipc)
-    park_cursor(ipc)
 
     def poll():
         poll_ipc = i3ipc.Connection()   # own socket: not shared with main()

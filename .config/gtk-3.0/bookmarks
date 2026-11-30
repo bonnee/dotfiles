@@ -1,13 +1,15 @@
 file:///home/bonnee/src src
 file:///home/bonnee/src/rt rt
-file:///home/bonnee/OneDrive/RT_ITALY RT_ITALY
 file:///home/bonnee/src/3d-models 3d-models
 file:///home/bonnee/Documents Documents
 file:///home/bonnee/Downloads Downloads
 file:///home/bonnee/Pictures Pictures
 smb://nas.hvc.bonnee.me/ NAS
-file:///home/bonnee/Documents/uni/polito polito
+sftp://biseme/useremain/app/gk/gcodes biseme
+sftp://bigd/home/bonnee bigd
+ftp://ftp.villaclara.it/ villaclara.it
 file:///home/bonnee/Documents/art/meme meme
 file:///home/bonnee/Pictures/photography/Darktable Darktable
-sftp://bigd/home/bonnee bonnee
-ftp://ftp.villaclara.it/ villaclara.it
+file:///home/bonnee/.config/wpg/wallpapers wallpapers
+smb://nas.hvc.bonnee.me/villaclara/SimpleBooking/Descrizione%20camere Descrizione camere
+file:///home/bonnee/Downloads/sbo/graphics graphics

@@ -1,12 +1,15 @@
 [Unit]
-Description=phone-dash: keep the phone connected and streaming (tethering, adb, Moonlight)
+Description=phone-dash: keep the phone connected and streaming (tethering, adb, Artemis)
 PartOf=sway-session.target
-# Ordered after Sunshine so Moonlight, launched on (re)connect, finds it.
+# Ordered after Sunshine so Artemis, launched on (re)connect, finds it.
 After=graphical-session.target sway-session.target phone-dash-sunshine.service
 
 [Service]
 EnvironmentFile=%h/.config/phone-dash/env
 ExecStart=%h/.local/bin/phone-dash-adb
+# Logout / shutdown -- the graphical session is going down, unlike a plain
+# restart of this unit: leave the phone on the Home Assistant app.
+ExecStopPost=/bin/sh -c 'systemctl --user is-active -q graphical-session.target || exec %h/.local/bin/phone-dash-power away; exit 0'
 Restart=always
 RestartSec=5
 

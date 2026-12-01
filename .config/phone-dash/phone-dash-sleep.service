@@ -1,12 +1,13 @@
-# System unit (install: see README line below). Turns the phone-dash phone's
-# screen off when the system sleeps -- whatever triggered it: power button,
-# lid, `systemctl suspend`, idle -- and on again on resume. A system unit
-# because the user manager has no sleep.target.
+# System unit (install: see the command below). While the system sleeps --
+# whatever triggered it: power button, lid, `systemctl suspend`, idle -- the
+# phone shows the Home Assistant app over Wi-Fi; on resume it goes back to
+# the stream (phone-dash-power away/back). A system unit because the user
+# manager has no sleep.target.
 #
 #   sudo install -m644 ~/.config/phone-dash/phone-dash-sleep.service /etc/systemd/system/ \
 #     && sudo systemctl daemon-reload && sudo systemctl enable phone-dash-sleep.service
 [Unit]
-Description=phone-dash: phone screen off during system sleep
+Description=phone-dash: phone shows Home Assistant while the system sleeps
 Before=sleep.target
 StopWhenUnneeded=yes
 
@@ -15,8 +16,8 @@ Type=oneshot
 RemainAfterExit=yes
 User=bonnee
 EnvironmentFile=/home/bonnee/.config/phone-dash/env
-ExecStart=/home/bonnee/.local/bin/phone-dash-power off
-ExecStop=/home/bonnee/.local/bin/phone-dash-power on
+ExecStart=/home/bonnee/.local/bin/phone-dash-power away
+ExecStop=/home/bonnee/.local/bin/phone-dash-power back
 TimeoutStopSec=75
 
 [Install]

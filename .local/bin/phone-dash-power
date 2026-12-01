@@ -1,19 +1,42 @@
 #!/bin/sh
-# Turn the phone-dash phone's screen off/on over adb (USB).
-#   off: system going to sleep (phone-dash-sleep.service), monitors powered off
-#   on:  system resumed, monitors powered on again (phone-dash-daemon)
+# Switch the phone-dash phone between modes over adb (USB).
+#   off:  screen off              -- monitors powered off (phone-dash-daemon)
+#   on:   screen on               -- monitors back on (phone-dash-daemon)
+#   away: Wi-Fi on + Home Assistant app on screen -- PC going to sleep or
+#         shutting down (phone-dash-sleep.service, phone-dash-adb.service)
+#   back: Wi-Fi off + back to the stream -- PC resumed (phone-dash-sleep.service)
 # Uses the power keys, which work even with stay_on_while_plugged_in set.
 [ -n "$ANDROID_SERIAL" ] || . "$HOME/.config/phone-dash/env"
 export ANDROID_SERIAL
+HA_PKG=io.homeassistant.companion.android.minimal
 
 case "$1" in
-    off) tries=5 key=KEYCODE_SLEEP ;;    # before suspend: be quick
-    on)  tries=60 key=KEYCODE_WAKEUP ;;  # after resume adb can take 15+ s
-    *)   echo "usage: $0 on|off" >&2; exit 2 ;;
+    off|away) tries=5 ;;     # before suspend/shutdown: be quick
+    on|back)  tries=60 ;;    # after resume adb can take 15+ s
+    *) echo "usage: $0 on|off|away|back" >&2; exit 2 ;;
 esac
 i=0
-while [ $i -lt $tries ]; do
-    adb get-state >/dev/null 2>&1 && exec adb shell input keyevent "$key"
-    sleep 1; i=$((i + 1))
+until adb get-state >/dev/null 2>&1; do
+    i=$((i + 1)); [ $i -ge $tries ] && exit 1
+    sleep 1
 done
-exit 1
+
+case "$1" in
+    off) adb shell input keyevent KEYCODE_SLEEP ;;
+    on)  adb shell input keyevent KEYCODE_WAKEUP ;;
+    away)
+        # The PC is going away, and with it the stream and the tethering
+        # link's network: show the Home Assistant app, over Wi-Fi.
+        adb shell svc wifi enable
+        adb shell input keyevent KEYCODE_WAKEUP
+        adb shell monkey -p "$HA_PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+        ;;
+    back)
+        adb shell svc wifi disable
+        # Screen off, then on: phone-dash-adb (re)opens the stream whenever
+        # the screen comes on, also if USB stayed connected through sleep.
+        adb shell input keyevent KEYCODE_SLEEP
+        sleep 3
+        adb shell input keyevent KEYCODE_WAKEUP
+        ;;
+esac

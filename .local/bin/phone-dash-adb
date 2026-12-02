@@ -111,6 +111,9 @@ while :; do
         { [ "$TETHER" != 1 ] || tether_up; } && break
         sleep 1
     done
+    # Undo phone-dash-power away's fake "unplugged" state, in case its 'back'
+    # never ran (e.g. resume without adb): the phone really is on PC power now.
+    adb shell dumpsys battery reset
     # 7 = stay awake on AC|USB|wireless charging (dedicated dashboard phone;
     # phone-dash-power switches it off/on with the PC).
     [ "$(adb shell settings get global stay_on_while_plugged_in | tr -d '\r')" = 7 ] \

@@ -1,1 +1,4 @@
 .dotfiles
+
+# systemd enable links are per-host state: enable/disable units by hand on each machine
+.config/systemd/user/*.wants/

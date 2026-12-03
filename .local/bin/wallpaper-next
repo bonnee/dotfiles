@@ -6,7 +6,7 @@
 # its post_hooks recolour sway borders, kitty, swaync and swayosd live (waybar
 # follows via reload_style_on_change). See ~/.config/matugen/config.toml.
 #
-# Called detached by lockw.sh right after the screen locks, and by $mod+Shift+w.
+# Run hourly by wallpaper-next.timer, and by $mod+Shift+w.
 
 set -u
 

@@ -39,7 +39,3 @@ swaylock -f \
 \
 --text-ver-color="$foreground" \
 --text-wrong-color="$foreground"
-
-# Next wallpaper + theme while the screen is locked: by unlock it is already
-# applied, so the change is never seen. Detached, so swayidle -w is not held up.
-setsid -f wallpaper-next >/dev/null 2>&1 </dev/null

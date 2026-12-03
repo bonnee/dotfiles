@@ -1,0 +1,11 @@
+[Unit]
+Description=Next wallpaper and matching theme (awww + matugen, no sway reload)
+PartOf=sway-session.target
+After=awww.service
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c '[ -n "$WAYLAND_DISPLAY" ]'
+ExecStart=%h/.local/bin/wallpaper-next
+# matugen's CPU burst should never compete with what you are doing
+Nice=10

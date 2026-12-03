@@ -1,0 +1,10 @@
+[Unit]
+Description=Rotate wallpaper and theme every hour
+PartOf=sway-session.target
+
+[Timer]
+OnCalendar=hourly
+AccuracySec=1min
+
+[Install]
+WantedBy=sway-session.target

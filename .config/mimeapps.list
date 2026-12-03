@@ -69,6 +69,9 @@ x-scheme-handler/net.thunderbird=userapp-Thunderbird-TD3HR3.desktop
 text/x-log=org.gnome.gedit.desktop
 application/zip=org.gnome.FileRoller.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+image/avif=org.gnome.eog.desktop
+video/webm=vlc.desktop
+x-scheme-handler/rpi-imager=com.raspberrypi.rpi-imager-uri-handler.desktop
 
 [Added Associations]
 image/gif=org.gnome.eog.desktop;imv-folder.desktop;gimp.desktop;feh.desktop;eog.desktop;
@@ -143,3 +146,5 @@ x-scheme-handler/net.thunderbird=userapp-Thunderbird-TD3HR3.desktop;
 model/step=org.freecad.FreeCAD.desktop;f3d-plugin-assimp.desktop;
 text/x-log=org.gnome.gedit.desktop;
 application/zip=mw-matlab.desktop;org.gnome.FileRoller.desktop;
+image/avif=org.gnome.eog.desktop;
+video/webm=vlc.desktop;

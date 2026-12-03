@@ -270,8 +270,8 @@ mode "$mode_system" {
 #client.background       $darkgrey
 
 # class                 border		  backgr.	    text        indicator	  child_border
-client.focused		$foreground	  $foreground	    $background $color4		  $foreground
-client.focused_inactive $color8		  $color8	    $foreground $color8		  $color8
+client.focused		$foreground	  $foreground	    $background $background	  $foreground
+client.focused_inactive $color8		  $color8	    $background $color8		  $color8
 client.unfocused	$background$trans $background$trans $foreground $background$trans $background$trans
 client.urgent           $color6		  $color6	    $background $color6		  $color6
 client.background	$background
@@ -345,7 +345,7 @@ exec_always import-gsettings \
     monospace-font-name:gtk-monospace-font-name
 exec --no-startup-id dunst &
 
-exec_always --no-startup-id wpg -m
+exec_always --no-startup-id $HOME/.local/bin/wpg -m
 exec_always --no-startup-id sleep 1; exec $HOME/.config/polybar/launch.sh
 exec_always autotiling
 exec --no-startup-id dex -a

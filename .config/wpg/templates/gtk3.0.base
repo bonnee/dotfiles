@@ -2,10 +2,10 @@
 /* Default color scheme */
 @define-color bg_color {color0};
 @define-color fg_color {color15};
-@define-color base_color {color1};
+@define-color base_color {color0};
 @define-color text_color {color15};
 @define-color selected_bg_color {active};
-@define-color selected_fg_color {color15};
+@define-color selected_fg_color {color0};
 @define-color tooltip_bg_color {color0};
 @define-color tooltip_fg_color {color15};
 
@@ -32,7 +32,7 @@
 @define-color question_bg_color #74C47B;
 @define-color error_fg_color white;
 @define-color error_bg_color #E682C8;
-@define-color link_color mix (@theme_selected_bg_color, black, 0.15);
+@define-color link_color {color4};
 @define-color success_color #53a93f;
 @define-color warning_color #f57900;
 @define-color error_color #cc0000;

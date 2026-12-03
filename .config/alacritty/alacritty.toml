@@ -564,3 +564,8 @@ y = 2
 [general]
 #"debug.render_timer" = false
 live_config_reload = true
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

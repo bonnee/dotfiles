@@ -39,7 +39,8 @@ window#waybar.hidden {
 }
 
 #workspaces button.focused {
-  border-color: @foreground;
+  border-color: @accent;
+  color: @accent;
 }
 
 #workspaces button.urgent {
@@ -74,7 +75,7 @@ window#waybar.hidden {
 }
 
 #mode {
-  background: @foreground;
+  background: @accent;
   color: @background;
   border-color: @foregroundTrans;
 }
@@ -87,9 +88,9 @@ window#waybar.hidden {
 #memory,
 #temperature {
   /* @color8 comes from the wallpaper and can land almost black, which made
-     @background text unreadable (~1.2:1). A translucent foreground tint keeps
-     the same look but guarantees contrast on any pywal theme. */
-  background: alpha(@foreground, 0.12);
+     @background text unreadable (~1.2:1). A translucent accent tint follows the
+     wallpaper and keeps @foreground text readable on any matugen theme. */
+  background: alpha(@accent, 0.18);
   color: @foreground;
   margin: 3px 0;
 }
@@ -128,7 +129,7 @@ window#waybar.hidden {
   /* Simulate 2px top and bottom borders using gradients */
   background: 
     /*linear-gradient(to bottom, green 2px, transparent 2px, transparent calc(100% - 2px), green calc(100% - 2px)),*/
-    alpha(@foreground, 0.12);
+    alpha(@accent, 0.18);
   color: @foreground;
   border: none;
 }
@@ -196,7 +197,7 @@ window#waybar.hidden {
 
 /* group/audio is a single pill, like #cpu / #memory */
 #audio {
-  background: alpha(@foreground, 0.12);
+  background: alpha(@accent, 0.18);
   border-radius: 10px;
   border: none;
   margin: 3px 5px 3px 0;
@@ -225,7 +226,7 @@ window#waybar.hidden {
 
 /* brightness (ddcci): its own pill, same look as the audio group */
 #backlight {
-  background: alpha(@foreground, 0.12);
+  background: alpha(@accent, 0.18);
   border-radius: 10px;
   border: none;
   margin: 3px 5px 3px 0;
@@ -291,7 +292,7 @@ window#waybar.hidden {
 
 /* timew: inverted pill while a timer is running, like the sway mode indicator */
 #custom-timew.active {
-  background: @foreground;
+  background: @accent;
   color: @background;
   border-color: @foregroundTrans;
 }

@@ -274,8 +274,8 @@ window#waybar.hidden {
   color: @color9;
 }
 
-/* same grey-out treatment as muted audio: dim the "off" state, no borders */
-#idle_inhibitor.deactivated {
+/* idle inhibitor: plain while off (normal), red while it keeps the screen awake */
+#idle_inhibitor.activated {
   color: @color1;
 }
 

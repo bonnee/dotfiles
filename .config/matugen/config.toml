@@ -1,0 +1,49 @@
+# matugen: wallpaper -> colour scheme for the whole desktop (replaces wpgtk/pywal).
+# Run by ~/.local/bin/wallpaper-next. Every post_hook updates its app live;
+# nothing here reloads sway.
+
+[config]
+
+# ANSI hues for terminals and status colours, pulled towards the wallpaper's palette.
+[config.custom_colors]
+red = { color = "#e06c75", blend = true }
+green = { color = "#98c379", blend = true }
+yellow = { color = "#e5c07b", blend = true }
+blue = { color = "#61afef", blend = true }
+magenta = { color = "#c678dd", blend = true }
+cyan = { color = "#56b6c2", blend = true }
+
+# Shell variables (same names pywal used): lockw.sh, uwsm env, zsh.
+[templates.shell]
+input_path = "~/.config/matugen/templates/colors.sh"
+output_path = "~/.cache/theme/colors.sh"
+
+[templates.sway]
+input_path = "~/.config/matugen/templates/sway-colors.conf"
+output_path = "~/.config/sway/colors.conf"
+# Apply the client.* colours at runtime instead of `swaymsg reload`.
+post_hook = '''sh -c 'grep "^client\." "$HOME/.config/sway/colors.conf" | while IFS= read -r l; do swaymsg -q -- "$l"; done' '''
+
+[templates.waybar]
+input_path = "~/.config/matugen/templates/waybar-colors.css"
+output_path = "~/.config/waybar/colors.css"
+# waybar has reload_style_on_change; no signal needed.
+
+[templates.kitty]
+input_path = "~/.config/matugen/templates/kitty-colors.conf"
+output_path = "~/.config/kitty/colors.conf"
+post_hook = "pkill -USR1 -x kitty"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
+output_path = "~/.config/fuzzel/colors.ini"
+
+[templates.swaync]
+input_path = "~/.config/matugen/templates/swaync-colors.css"
+output_path = "~/.config/swaync/colors.css"
+post_hook = "swaync-client --reload-css"
+
+[templates.swayosd]
+input_path = "~/.config/matugen/templates/swayosd-colors.css"
+output_path = "~/.config/swayosd/colors.css"
+post_hook = "systemctl --user try-restart swayosd.service"

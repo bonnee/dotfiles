@@ -170,15 +170,7 @@ fi
 alias ts=tailscale
 alias ll='ls -lh'
 
-# pywal
-if [ -d ~/.cache/wal ]; then
-  if [ -f ~/.config/wpg/sequences ]; then
-    (cat ~/.config/wpg/sequences &)
-  else
-    (cat ~/.cache/wal/sequences &)
-  fi
-
-  source ~/.cache/wal/colors-tty.sh
-  source ~/.cache/wal/colors.sh
-fi
+# Palette vars + FZF/LS_COLORS from matugen (~/.config/matugen/templates/colors.sh).
+# kitty gets its colours from ~/.config/kitty/colors.conf, so no escape sequences.
+[ -r ~/.cache/theme/colors.sh ] && source ~/.cache/theme/colors.sh
 

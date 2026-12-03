@@ -1,0 +1,34 @@
+#!/bin/sh
+# wallpaper-next [image] - switch wallpaper and re-theme the desktop, without a sway reload.
+#
+# With no argument, picks a random image from ~/Pictures/Wallpapers other than the
+# current one. awww fades the wallpaper; matugen regenerates every colour file and
+# its post_hooks recolour sway borders, kitty, swaync and swayosd live (waybar
+# follows via reload_style_on_change). See ~/.config/matugen/config.toml.
+#
+# Called detached by lockw.sh right after the screen locks, and by $mod+Shift+w.
+
+set -u
+
+dir="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+state="${XDG_CACHE_HOME:-$HOME/.cache}/theme"
+mkdir -p "$state"
+
+# One run at a time: repeated locks or key presses must not stack up.
+exec 9>"$state/lock"
+flock -n 9 || exit 0
+
+current=$(cat "$state/current" 2>/dev/null)
+
+if [ $# -gt 0 ]; then
+	img=$(realpath -- "$1") || exit 1
+else
+	img=$(find "$dir" -maxdepth 1 -type f \
+		\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) |
+		grep -vxF -- "$current" | shuf -n1)
+fi
+[ -n "$img" ] && [ -f "$img" ] || { echo "wallpaper-next: no image found in $dir" >&2; exit 1; }
+
+awww img "$img" --transition-type fade --transition-duration 1.5 9>&-
+matugen image "$img" --mode dark --prefer saturation --quiet 9>&-
+printf '%s\n' "$img" >"$state/current"

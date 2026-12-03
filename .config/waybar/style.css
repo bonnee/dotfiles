@@ -60,6 +60,8 @@ window#waybar.hidden {
 #custom-fan, 
 #custom-rclone,
 #custom-timew,
+#custom-notification,
+#backlight,
 #audio,
 #power
 {
@@ -81,8 +83,6 @@ window#waybar.hidden {
 #cpu,
 #load,
 #custom-fan,
-#custom-notification,
-#backlight,
 #memory,
 #temperature {
   /* @color8 comes from the wallpaper and can land almost black, which made
@@ -222,7 +222,38 @@ window#waybar.hidden {
   color: @color1;
 }
 
+/* brightness (ddcci): its own pill, same look as the audio group */
+#backlight {
+  background: alpha(@foreground, 0.12);
+  border-radius: 10px;
+  border: none;
+  margin: 3px 5px 3px 0;
+  padding: 0 10px;
+}
+
 /** END VOLUME **/
+
+/** NOTIFICATIONS (swaync) **/
+
+/* far right, after the clock: plain icon like the clock text */
+#custom-notification {
+  margin-right: 8px;
+  padding: 0 6px 2px;
+}
+/* unread notifications: accent colour on the bell */
+#custom-notification.notification,
+#custom-notification.inhibited-notification {
+  color: @color3;
+}
+/* do-not-disturb: same grey-out treatment as the idle inhibitor */
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification,
+#custom-notification.dnd-inhibited-none,
+#custom-notification.dnd-inhibited-notification {
+  color: @color1;
+}
+
+/** END NOTIFICATIONS **/
 
 #custom-fan.low {
   color: @color2;

@@ -4,7 +4,7 @@
     "position": "bottom",
     "modules-left": ["sway/workspaces","sway/mode","sway/window"],
     "modules-center": [],
-    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","cpu","temperature","load","memory","custom/rclone","custom/notification","clock"],
+    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","custom/rclone","custom/notification","clock"],
     "sway/window": {
         "max-length": 192
     },
@@ -99,6 +99,14 @@
       "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
       "on-click-right": "pwvucontrol",
       "scroll-step": 2
+    },
+    "backlight": {
+      // External monitor via the ddcci_backlight kernel module (/etc/udev/rules.d/99-ddcci.rules).
+      // No "device": the ddcciN name follows the i2c bus number, which can change.
+      "format": "{icon} {percent}%",
+      "format-icons": ["󰃞", "󰃟", "󰃠"],
+      "scroll-step": 5,
+      "tooltip-format": "Monitor brightness {percent}%"
     },
     "group/audio": {
       "orientation": "horizontal",

@@ -1,0 +1,5 @@
+/* Default swaync look, recoloured by colors.css (matugen regenerates it). */
+@import url("file:///etc/xdg/swaync/style.css");
+@import url("colors.css");
+
+* { font-family: "Noto Sans", sans-serif; }

@@ -1,0 +1,36 @@
+/* swayosd popup (volume, mic, brightness). Colours come from colors.css. */
+@import url("colors.css");
+
+window#osd {
+  border-radius: 999px;
+  border: 2px solid alpha(@osd_accent, 0.6);
+  background: alpha(@osd_bg, 0.9);
+}
+window#osd #container { margin: 16px; }
+window#osd image,
+window#osd label { color: @osd_fg; }
+window#osd progressbar:disabled,
+window#osd image:disabled { opacity: 0.5; }
+window#osd progressbar,
+window#osd segmentedprogress {
+  min-height: 6px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+window#osd trough,
+window#osd segment {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: alpha(@osd_fg, 0.25);
+}
+window#osd progress,
+window#osd segment.active {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: @osd_accent;
+}
+window#osd segment { margin-left: 8px; }
+window#osd segment:first-child { margin-left: 0; }

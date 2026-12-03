@@ -81,6 +81,7 @@ window#waybar.hidden {
 #cpu,
 #load,
 #custom-fan,
+#custom-notification,
 #memory,
 #temperature {
   /* @color8 comes from the wallpaper and can land almost black, which made

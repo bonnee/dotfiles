@@ -1,0 +1,3 @@
+#!/bin/sh
+# osd - swayosd-client, shown only on the focused output (swayosd defaults to every output).
+exec swayosd-client --monitor "$(swaymsg -t get_outputs -r | jq -r '.[] | select(.focused) | .name')" "$@"

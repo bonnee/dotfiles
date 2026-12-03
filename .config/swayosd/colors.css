@@ -1,0 +1,4 @@
+/* Static palette copied from the wpgtk/pywal scheme (chimera-4). Replaced by matugen in step 5. */
+@define-color osd_bg #232214;
+@define-color osd_fg #ffffd7;
+@define-color osd_accent #DEA15F;

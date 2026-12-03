@@ -1,0 +1,15 @@
+/* Static palette copied from the wpgtk/pywal scheme (chimera-4). Replaced by matugen in step 5. */
+:root {
+  --cc-bg: rgba(35, 34, 20, 0.88);
+  --noti-bg: 35, 34, 20;
+  --noti-bg-alpha: 0.92;
+  --noti-bg-darker: #1a190f;
+  --noti-bg-hover: #434125;
+  --noti-bg-focus: rgba(67, 65, 37, 0.7);
+  --noti-border-color: rgba(222, 161, 95, 0.5);
+  --noti-close-bg: rgba(255, 255, 215, 0.1);
+  --noti-close-bg-hover: rgba(255, 255, 215, 0.2);
+  --text-color: #ffffd7;
+  --text-color-disabled: #a39b7d;
+  --bg-selected: #DEA15F;
+}

@@ -1,6 +1,8 @@
 [Unit]
 Description=phone-dash: phone workspace rules and screen power (sway IPC)
 PartOf=sway-session.target
+# Phone dashboard is arch23-only (HEADLESS-1 output, Sunshine, adb phone).
+ConditionHost=arch23
 After=graphical-session.target sway-session.target
 
 [Service]

@@ -1,6 +1,8 @@
 [Unit]
 Description=phone-dash: keep the phone connected and streaming (tethering, adb, Artemis)
 PartOf=sway-session.target
+# Phone dashboard is arch23-only (HEADLESS-1 output, Sunshine, adb phone).
+ConditionHost=arch23
 # Ordered after Sunshine so Artemis, launched on (re)connect, finds it.
 After=graphical-session.target sway-session.target phone-dash-sunshine.service
 

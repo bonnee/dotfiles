@@ -2,6 +2,10 @@
 Description=SwayOSD popups for volume, mic and brightness
 Documentation=https://github.com/ErikReider/SwayOSD
 PartOf=sway-session.target
+# matugen restarts swayosd on every theme change to load the new colours;
+# a few quick wallpaper changes would otherwise hit the start limit and
+# leave it dead for the rest of the session.
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple

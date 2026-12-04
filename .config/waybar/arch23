@@ -5,7 +5,7 @@
     "position": "bottom",
     "modules-left": ["sway/workspaces","sway/mode","sway/window"],
     "modules-center": [],
-    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","custom/rclone","clock","custom/notification"],
+    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","clock","custom/notification"],
     "sway/window": {
         "max-length": 192
     },
@@ -118,7 +118,8 @@
       ],
     },
     "temperature": {
-      "thermal-zone": 7,
+      "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+      "input-filename": "temp1_input",
       "warning-threshold": 55,
       "critical-threshold": 75,
       "format-critical": " {temperatureC}°C",

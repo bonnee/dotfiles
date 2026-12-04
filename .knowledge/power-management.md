@@ -39,8 +39,8 @@ _Last verified: 2026-12-04._
   | scroll | end threshold ±5 % (20–100); start = end − 5; 100 = no limit (0/100) |
   | click | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
   Display: `󰂁 <end>%` with `@color4` top/bottom borders (limit), `󰂃 hold`
-  with `@color3` borders, dimmed `󰁹` (off); no background fill, same border
-  style as `#battery`. Styles are `#custom-charge.{on,hold,off}` in `style.css`.
+  with `@color3` borders, dimmed `󰁹` (off); no background fill and square
+  corners (`border-radius: 0`). Styles are `#custom-charge.{on,hold,off}` in `style.css`.
   The `battery` module has no charge actions; its left click opens/closes the
   drawer (`click-to-reveal`).
 - The script writes `end` before `start` when raising and `start` before `end`

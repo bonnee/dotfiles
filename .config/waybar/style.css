@@ -161,7 +161,7 @@ window#waybar.hidden {
   margin: 0 3px;
   border-top: 2px solid transparent;
   border-bottom: 2px solid transparent;
-  border-radius: 5px;
+  border-radius: 0;
 }
 #custom-charge.on {
   border-color: @color4;

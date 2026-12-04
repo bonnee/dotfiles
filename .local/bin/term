@@ -6,7 +6,7 @@
 # ~70 ms instead of ~800 ms. The instance exits a few seconds after its last
 # window closes, so the first terminal after a clean slate is a cold start.
 #
-# A wrapper is needed because sway's $term and j4-dmenu-desktop's --term expect
+# A wrapper is needed because sway's $term and fuzzel's terminal= expect
 # a single executable name, not "kitty --single-instance".
 
 set -u

@@ -15,7 +15,6 @@ export GTK_CSD=0
 export GDK_BACKEND=wayland
 export QT_QPA_PLATFORM=wayland
 export CLUTTER_BACKEND=wayland
-export BEMENU_BACKEND=wayland
 
 # Firefox
 export MOZ_ENABLE_WAYLAND=1

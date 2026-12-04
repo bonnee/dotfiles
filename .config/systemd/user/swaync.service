@@ -2,9 +2,9 @@
 Description=Sway Notification Center
 Documentation=https://github.com/ErikReider/SwayNotificationCenter
 PartOf=sway-session.target
-# Same ordering as the old mako.service: own the notification bus before
+# Own the notification bus before
 # graphical-session.target, so XDG autostart apps (blueman-applet, ...) can notify.
-# Deliberately no "After=sway-session.target" (stop-ordering cycle, see mako.service).
+# Deliberately no "After=sway-session.target" (stop-ordering cycle).
 Before=graphical-session.target
 
 [Service]

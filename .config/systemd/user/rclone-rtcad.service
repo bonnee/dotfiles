@@ -15,8 +15,11 @@ ExecStartPre=/usr/bin/mkdir -p %h/RT/CAD
 ExecStartPre=/bin/sh -c 'until getent ahosts graph.microsoft.com >/dev/null; do sleep 2; done'
 TimeoutStartSec=3min
 
+# --disable About: this shared OneDrive folder returns no quota, and the
+# mount's statfs then hung, blocking df and the VFS (seen 2026-12-04).
 ExecStart=/usr/bin/rclone mount fabrizio:RT_CAD %h/RT/CAD \
   --vfs-cache-mode full \
+  --disable About \
   --vfs-cache-max-size 10G \
   --vfs-fast-fingerprint \
   --dir-cache-time 5m \

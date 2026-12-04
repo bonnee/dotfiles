@@ -37,7 +37,7 @@ _Last verified: 2026-12-04._
   | Action | Effect |
   |---|---|
   | click | limit on (last saved value, default 80) ↔ off (0/100) |
-  | scroll | end threshold ±5 % (50–100); start = end − 5 |
+  | scroll | end threshold ±5 % (20–100); start = end − 5 |
   | right-click (chip or `battery`) | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
   Display: `󰂁 <end>%` on `@color4` (limit), `󰂃 hold` on `@color3`, dimmed
   `󰁹` (off). Styles are `#custom-charge.{on,hold,off}` in `style.css`.

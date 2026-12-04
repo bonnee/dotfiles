@@ -58,6 +58,7 @@ window#waybar.hidden {
 #tray, 
 #mode, 
 #idle_inhibitor, 
+#bluetooth,
 #temperature, 
 #custom-fan, 
 #custom-rclone,
@@ -272,6 +273,15 @@ window#waybar.hidden {
 /* rclone: plain text module like the clock, blue while it is uploading */
 #custom-rclone.uploading {
   color: @color9;
+}
+
+/* bluetooth: plain icon, dimmed while off, accent while a device is connected */
+#bluetooth.off,
+#bluetooth.disabled {
+  color: alpha(@foreground, 0.5);
+}
+#bluetooth.connected {
+  color: @accent;
 }
 
 /* idle inhibitor: plain while off (normal), red while it keeps the screen awake */

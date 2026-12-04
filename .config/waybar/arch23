@@ -5,7 +5,7 @@
     "position": "bottom",
     "modules-left": ["sway/workspaces","sway/mode","sway/window"],
     "modules-center": [],
-    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","custom/rclone","clock","custom/notification"],
+    "modules-right": ["tray","bluetooth","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","custom/rclone","clock","custom/notification"],
     "sway/window": {
         "max-length": 192
     },
@@ -137,6 +137,19 @@
       "format": "{}",
       "interval": 10,
       "exec": "$HOME/.config/waybar/scripts/fan.sh"
+    },
+    "bluetooth": {
+      "format": "󰂯",
+      "format-off": "󰂲",
+      "format-disabled": "󰂲",
+      "format-connected": "󰂱 {num_connections}",
+      "format-connected-battery": "󰂱 {device_battery_percentage}%",
+      "tooltip-format": "{controller_alias}: {status}",
+      "tooltip-format-connected": "{controller_alias}\n\n{device_enumerate}",
+      "tooltip-format-enumerate-connected": "{device_alias}",
+      "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
+      "on-click": "uwsm app -- overskride",
+      "on-click-right": "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || { rfkill unblock bluetooth; bluetoothctl power on; }"
     },
      "tray": {
 	"icon-size": 24,

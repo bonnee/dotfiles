@@ -34,7 +34,12 @@ _Last verified: 2026-12-04._
   `EnableChargeThreshold` over D-Bus and refreshes the module with
   `SIGRTMIN+9`. Polkit action `org.freedesktop.UPower.enable-charging-limit`
   is `allow_active=yes`, so no password is needed in the active session.
-  Shows `󰂁 <end>%` when on, `󰁹` when off; the tooltip shows the sysfs values.
+  Shows `󰂁 <end>%` on a `@color4` chip when on, a dimmed `󰁹` when off; the
+  tooltip shows the sysfs values. It sits between `battery#power` and
+  `power-profiles-daemon` (`#custom-charge` in `style.css`).
+- Right-clicking the `battery` module also toggles the limit. Left click is not
+  used for it: `group/power` has `click-to-reveal`, so left click on the
+  battery (the drawer leader) opens/closes the drawer.
 - Enabling via UPower writes **79/80** (tested 2026-12-04). udev reports
   `CHARGE_LIMIT=75,80` from hwdb, but UPower used 79/80; the source of 79 is
   assumed to be the sysfs values it read at startup (set by TLP). Disabling

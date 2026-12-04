@@ -155,6 +155,20 @@ window#waybar.hidden {
   border-radius: 5px;
 }
 
+/* charge limit (custom/charge): same chip shape as the profile switcher */
+#custom-charge {
+  padding: 0 10px;
+  border-radius: 10px;
+  margin-left: 3px;
+}
+#custom-charge.on {
+  background-color: @color4;
+  color: @background;
+}
+#custom-charge.off {
+  color: alpha(@foreground, 0.6);
+}
+
 /* these three paint a light chip, so the glyph has to go back to dark */
 #power-profiles-daemon.power-saver {
   background-color: @color3;

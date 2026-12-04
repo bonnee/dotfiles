@@ -9,6 +9,11 @@ Type=notify
 
 # Ensure target directory exists before mounting
 ExecStartPre=/usr/bin/mkdir -p %h/RT/CAD
+# Wait for DNS. At login user units start before Wi-Fi is up, and
+# After=network-online.target does nothing in the user manager; without this
+# rclone fails the first lookup (or hangs until the start timeout).
+ExecStartPre=/bin/sh -c 'until getent ahosts graph.microsoft.com >/dev/null; do sleep 2; done'
+TimeoutStartSec=3min
 
 ExecStart=/usr/bin/rclone mount fabrizio:RT_CAD %h/RT/CAD \
   --vfs-cache-mode full \

@@ -12,7 +12,7 @@
 # The rule's criteria include the transient start-up title set with `-T`
 # ("boot-<pid>-<app_id>"), so it stops matching as soon as the shell sets its
 # own title. A rule that matches for the window's whole life would fire again on
-# every title change after a `reload` (which wpgtk/pywal trigger on palette
+# every title change after a `reload` (which wpgtk/pywal used to trigger on palette
 # changes) and pull a visible drop-down back into the scratchpad.
 
 set -u

@@ -13,9 +13,9 @@ login1() {
 		notify-send -u critical -a pwrmenu "$1 failed" "$err"
 }
 
-case "$(printf "🔒 Lock\n💤 Suspend\n🛑 Hibernate\n Exit sway\n⏻ Power Off\n🔄 Reboot" | fuzzel --dmenu --minimal-lines --prompt "Power: ")" in
+case "$(printf "🔒 Lock\n💤 Suspend\n🛑 Hibernate\n Logout\n⏻ Power Off\n🔄 Reboot" | fuzzel --dmenu --minimal-lines --prompt "Power: ")" in
 "🔒 Lock") loginctl lock-session ;;
-" Exit sway") swaymsg exit ;;
+" Logout") swaymsg exit ;;
 "💤 Suspend") login1 SuspendThenHibernate ;;
 "🛑 Hibernate") login1 Hibernate ;;
 "⏻ Power Off") login1 PowerOff ;;

@@ -5,7 +5,7 @@
     "position": "bottom",
     "modules-left": ["sway/workspaces","sway/mode","sway/window"],
     "modules-center": [],
-    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","clock","custom/notification"],
+    "modules-right": ["tray","idle_inhibitor","custom/timew","group/audio","backlight","cpu","temperature","load","memory","custom/rclone","clock","custom/notification"],
     "sway/window": {
         "max-length": 192
     },
@@ -117,11 +117,18 @@
 	"wireplumber#source",
       ],
     },
+    "custom/rclone": {
+      "format": "{}",
+      "interval": 2,
+      "tooltip": true,
+      "return-type": "json",
+      "exec": "$HOME/.config/waybar/scripts/rclone-status.sh"
+    },
     "temperature": {
       "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
       "input-filename": "temp1_input",
-      "warning-threshold": 55,
-      "critical-threshold": 75,
+      "warning-threshold": 80,
+      "critical-threshold": 90,
       "format-critical": " {temperatureC}°C",
       "format": "{icon} {temperatureC}°C",
       "format-icons": ["","","","",""]

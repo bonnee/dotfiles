@@ -57,13 +57,17 @@ if [ -f ~/.zshsecret ]; then
 fi
 
 # Wayland session (uwsm): log in on tty1 to start Sway.
-# Other VTs stay plain login shells; `uwsm check may-start` decides.
+# Other VTs and ssh stay plain login shells; `uwsm check may-start` decides
+# (-q: no "graphical session will not be started" notice over ssh).
+# Machines without uwsm (servers) skip all of this.
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] &&
    [ -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/bus" ]; then
   export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR:-/run/user/$UID}/bus"
 fi
 
-if uwsm check may-start; then
+if ! command -v uwsm >/dev/null 2>&1; then
+  :
+elif uwsm check may-start -q; then
   exec uwsm start default
 elif [ "$(tty)" = /dev/tty1 ] &&
      ! pgrep -x sway >/dev/null 2>&1; then
@@ -76,7 +80,7 @@ elif [ "$(tty)" = /dev/tty1 ] &&
      systemctl --user is-active --quiet graphical-session-pre.target; then
     echo "uwsm: clearing stale session units" >&2
     systemctl --user start wayland-session-shutdown.target
-    if uwsm check may-start; then
+    if uwsm check may-start -q; then
       exec uwsm start default
     fi
   fi

@@ -165,6 +165,10 @@ window#waybar.hidden {
   background-color: @color4;
   color: @background;
 }
+#custom-charge.hold {
+  background-color: @color3;
+  color: @background;
+}
 #custom-charge.off {
   color: alpha(@foreground, 0.6);
 }

@@ -26,33 +26,41 @@ _Last verified: 2026-12-04._
 
 ## Battery charge limit
 
-- `BAT0` exposes `charge_control_start_threshold` / `charge_control_end_threshold`
-  (root-only writable). UPower 1.91.5 reports `ChargeThresholdSupported=true`
-  and `ChargeThresholdSettingsSupported=3` (start and end).
-- **Waybar toggle (no root):** `custom/charge` in `group/power` runs
-  `~/.config/waybar/scripts/charge-limit.sh`. Click calls UPower's
-  `EnableChargeThreshold` over D-Bus and refreshes the module with
-  `SIGRTMIN+9`. Polkit action `org.freedesktop.UPower.enable-charging-limit`
-  is `allow_active=yes`, so no password is needed in the active session.
-  Shows `󰂁 <end>%` on a `@color4` chip when on, a dimmed `󰁹` when off; the
-  tooltip shows the sysfs values. It sits between `battery#power` and
-  `power-profiles-daemon` (`#custom-charge` in `style.css`).
-- Right-clicking the `battery` module also toggles the limit. Left click is not
-  used for it: `group/power` has `click-to-reveal`, so left click on the
-  battery (the drawer leader) opens/closes the drawer.
-- Enabling via UPower writes **79/80** (tested 2026-12-04). udev reports
-  `CHARGE_LIMIT=75,80` from hwdb, but UPower used 79/80; the source of 79 is
-  assumed to be the sysfs values it read at startup (set by TLP). Disabling
-  writes 0/100.
-- Only on/off is possible without root; custom values need a hwdb
-  `CHARGE_LIMIT` override.
-- **Gotcha — TLP vs UPower:** `/etc/tlp.d/10-custom.conf` sets
-  `START_CHARGE_THRESH_BAT0=79`, `STOP_CHARGE_THRESH_BAT0=80`,
-  `RESTORE_THRESHOLDS_ON_BAT=1`. TLP applied them at boot on 2026-12-04
-  (02:42:59), yet sysfs read 0/100 later that morning with UPower's limit
-  disabled; UPower started 19 s after TLP. Assumed (not confirmed) that UPower
-  reset them. Both tools managing thresholds makes the result unpredictable;
-  removing the TLP lines is tracked in `TODO.md`.
+- `BAT0` sysfs: `charge_control_start_threshold`, `charge_control_end_threshold`,
+  `charge_behaviour` (`auto` / `inhibit-charge` / `force-discharge`).
+- `/etc/udev/rules.d/99-battery-charge-control.rules` (on `add` of `BAT0`)
+  chgrps these three files to `wheel` and adds `g+w`, so `bonnee` writes them
+  without root. Mode becomes `-rw-rw-r-- root wheel`.
+- **Waybar `custom/charge`** (in `group/power`, between `battery#power` and
+  `power-profiles-daemon`) runs `~/.config/waybar/scripts/charge-limit.sh`,
+  which writes sysfs directly and refreshes the module with `SIGRTMIN+9`:
+  | Action | Effect |
+  |---|---|
+  | click | limit on (last saved value, default 80) ↔ off (0/100) |
+  | scroll | end threshold ±5 % (50–100); start = end − 5 |
+  | right-click (chip or `battery`) | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
+  Display: `󰂁 <end>%` on `@color4` (limit), `󰂃 hold` on `@color3`, dimmed
+  `󰁹` (off). Styles are `#custom-charge.{on,hold,off}` in `style.css`.
+  Left click on `battery` is not used: it is the drawer leader with
+  `click-to-reveal`.
+- The script writes `end` before `start` when raising and `start` before `end`
+  when lowering (start must stay below end).
+- State lives in `~/.local/state/charge-limit/` (`limit`, `mode`).
+  `~/.config/systemd/user/charge-limit-restore.service` (enabled,
+  `default.target`) runs `charge-limit.sh restore` at login and re-applies the
+  saved limit, or 0/100 when off. Hold is not saved or restored.
+- TLP does not manage thresholds: the `START_/STOP_CHARGE_THRESH_BAT0` and
+  `RESTORE_THRESHOLDS_ON_BAT` lines in `/etc/tlp.d/10-custom.conf` are
+  commented out (2026-12-04). Before that, TLP set 79/80 at boot and the values
+  read 0/100 later; UPower (started 19 s after TLP, its limit disabled) is
+  assumed to have reset them (not confirmed).
+- UPower's own limit (`ChargeThresholdEnabled`, polkit
+  `org.freedesktop.UPower.enable-charging-limit`, `allow_active=yes`) is
+  disabled and not used; it supports on/off only, at fixed values. Enabling
+  it would write its own values over the script's.
+- Not verified: whether `inhibit-charge` survives suspend/resume, and whether
+  UPower rewrites thresholds at boot before the login restore runs (restore
+  runs after it, at login).
 
 ## Idle flow and swayidle
 

@@ -181,7 +181,7 @@
       "tooltip-format-connected": "{controller_alias}\n\n{device_enumerate}",
       "tooltip-format-enumerate-connected": "{device_alias}",
       "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
-      "on-click": "uwsm app -- overskride",
+      "on-click": "rfkill unblock bluetooth; uwsm app -- overskride",
       "on-click-right": "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || { rfkill unblock bluetooth; bluetoothctl power on; }"
     },
      "tray": {

@@ -14,7 +14,7 @@ dir="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
 state="${XDG_CACHE_HOME:-$HOME/.cache}/theme"
 mkdir -p "$state"
 
-# One run at a time: repeated locks or key presses must not stack up.
+# One run at a time: repeated timer runs or key presses must not stack up.
 exec 9>"$state/lock"
 flock -n 9 || exit 0
 
@@ -24,10 +24,15 @@ if [ $# -gt 0 ]; then
 	img=$(realpath -- "$1") || exit 1
 else
 	img=$(find "$dir" -maxdepth 1 -type f \
-		\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) |
+		\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+		! -name '.syncthing.*' ! -name '*.sync-conflict-*' |
 		grep -vxF -- "$current" | shuf -n1)
 fi
 [ -n "$img" ] && [ -f "$img" ] || { echo "wallpaper-next: no image found in $dir" >&2; exit 1; }
+
+# New wallpapers arrive full size: shrink this one in place first (no-op once done).
+# Only inside the synced folder; an image passed from elsewhere is left alone.
+case "$img" in "$dir"/*) wallpaper-shrink "$img" 9>&- ;; esac
 
 awww img "$img" --transition-type fade --transition-duration 1.5 9>&-
 matugen image "$img" --mode dark --prefer saturation --quiet 9>&-

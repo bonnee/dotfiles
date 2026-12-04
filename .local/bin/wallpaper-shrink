@@ -1,0 +1,47 @@
+#!/bin/sh
+# wallpaper-shrink <file|dir>... - shrink wallpapers in place to just cover 2560x1440.
+#
+# The wallpapers are copies, and full-size 20 MP photos make every change
+# (awww decode + matugen palette) several times slower, especially on the t490.
+# Images already at or below the size are left untouched; nothing is upscaled.
+# For a directory, only top-level images are handled (old/ etc. are skipped).
+#
+# wallpaper-next calls it on the image it picks, so new wallpapers get shrunk
+# the first time they come up, on whichever machine that happens.
+
+set -u
+
+size="${WALLPAPER_SIZE:-2560x1440}"
+w_max=${size%x*}
+h_max=${size#*x}
+
+images() {
+	for a in "$@"; do
+		if [ -d "$a" ]; then
+			find "$a" -maxdepth 1 -type f \
+				\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+				! -name '.syncthing.*' ! -name '~syncthing~*'
+		else
+			printf '%s\n' "$a"
+		fi
+	done
+}
+
+images "${@:-$HOME/Pictures/Wallpapers}" |
+while IFS= read -r f; do
+	dims=$(magick identify -format '%w %h' "$f[0]" 2>/dev/null) || continue
+	set -- $dims
+	# "cover": shrink only while both sides stay >= the screen size
+	[ "$1" -gt "$w_max" ] && [ "$2" -gt "$h_max" ] || continue
+
+	# Temp name Syncthing ignores, in the same folder so the final mv is atomic.
+	tmp="$(dirname "$f")/.syncthing.shrink.$(basename "$f").tmp"
+	if magick "$f[0]" -auto-orient -resize "${size}^>" -strip -quality 90 "$tmp"; then
+		before=$(du -h "$f" | cut -f1)
+		mv -f "$tmp" "$f"
+		echo "shrunk $(basename "$f"): $1x$2 $before -> $(magick identify -format '%wx%h' "$f") $(du -h "$f" | cut -f1)"
+	else
+		rm -f "$tmp"
+		echo "failed: $f" >&2
+	fi
+done

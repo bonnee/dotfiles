@@ -21,8 +21,8 @@
       },
       "modules": [
 	"battery",
-	"battery#power",
 	"custom/charge",
+	"battery#power",
 	"power-profiles-daemon",
       ],
     },

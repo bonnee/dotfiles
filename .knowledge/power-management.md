@@ -31,8 +31,8 @@ _Last verified: 2026-12-04._
 - `/etc/udev/rules.d/99-battery-charge-control.rules` (on `add` of `BAT0`)
   chgrps these three files to `wheel` and adds `g+w`, so `bonnee` writes them
   without root. Mode becomes `-rw-rw-r-- root wheel`.
-- **Waybar `custom/charge`** (in `group/power`, between `battery#power` and
-  `power-profiles-daemon`) runs `~/.config/waybar/scripts/charge-limit.sh`,
+- **Waybar `custom/charge`** (in `group/power`, between `battery` and
+  `battery#power`) runs `~/.config/waybar/scripts/charge-limit.sh`,
   which writes sysfs directly and refreshes the module with `SIGRTMIN+9`:
   | Action | Effect |
   |---|---|

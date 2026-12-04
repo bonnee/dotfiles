@@ -1,0 +1,12 @@
+[Unit]
+Description=Count controller input as activity for swayidle
+PartOf=sway-session.target
+After=sway-session.target
+
+[Service]
+ExecStart=%h/.local/bin/gamepad-idle-reset.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=sway-session.target

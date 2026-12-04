@@ -1,0 +1,45 @@
+[Unit]
+Description=Rclone VFS Mount for Photography (darktable optimized)
+Documentation=man:rclone(1)
+After=network-online.target ssh-tpm-agent.socket
+Wants=ssh-tpm-agent.socket
+Wants=network-online.target
+
+[Service]
+Type=notify
+# ssh-tpm-agent (socket-activated). Set it explicitly: at login the manager may
+# not have SSH_AUTH_SOCK yet, and rclone then finds no agent at all.
+Environment=SSH_AUTH_SOCK=%t/ssh-tpm-agent.sock
+
+# Ensure target directory exists before mounting
+ExecStartPre=/usr/bin/mkdir -p %h/Pictures/photography
+# Wait for the network and for the agent to have its keys: the first request
+# that activates ssh-tpm-agent is answered before it loads them, and rclone
+# then fails with "private key not found in the ssh-agent".
+ExecStartPre=/bin/sh -c 'until getent ahosts bigd.hvc.bonnee.me >/dev/null && ssh-add -l >/dev/null 2>&1; do sleep 2; done'
+TimeoutStartSec=3min
+
+ExecStart=/usr/bin/rclone mount bigd:/srv/nas/home/matteo/Photography %h/Pictures/photography \
+  --vfs-cache-mode full \
+  --vfs-cache-max-size 75G \
+  --vfs-read-ahead 128M \
+  --vfs-write-back 1m \
+  --vfs-fast-fingerprint \
+  --transfers 4 \
+  --dir-cache-time 5m \
+  --attr-timeout 1m \
+  --sftp-chunk-size 255k \
+  --checkers 16 \
+  --rc \
+  --rc-no-auth
+
+# Clean unmount on service stop or shutdown
+ExecStop=/usr/bin/fusermount -u -z %h/Pictures/photography
+
+# Restart configuration
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=default.target

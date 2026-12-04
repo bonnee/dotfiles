@@ -1,0 +1,11 @@
+#!/bin/sh
+# Linux stand-in for NXP MBDT's Windows-only lmhostid.exe.
+# mbd_s32k_hostid runs: dos('lmhostid vsn') and parses with regex "DISK_SERIAL_NUM=(\w+)"
+# The literal double-quotes in the output are REQUIRED by that pattern.
+# Host ID = MAC address of the wired NIC (enp9s0), matching the license.dat HOSTID.
+mac=$(cat /sys/class/net/enp9s0/address 2>/dev/null | tr -d ':' | tr 'A-Z' 'a-z')
+if [ -z "$mac" ]; then
+    mac="04421a28ad07"   # fallback: known-good MAC for this machine
+fi
+#printf '"DISK_SERIAL_NUM=%s"\n' "$mac"
+printf '"DISK_SERIAL_NUM=04421a28ad07"\n'

@@ -1,0 +1,14 @@
+#!/bin/bash
+# Launch a Lutris Wine game from a Steam shortcut and stay alive until it exits,
+# so Steam shows the right running state. Usage: steam-lutris-game <lutris-id> <wine-prefix>
+id="$1"; prefix="${2%/}"
+running() {
+  for p in $(pgrep -x wineserver); do
+    env=$(tr "\0" "\n" < /proc/$p/environ 2>/dev/null)
+    grep -qx "WINEPREFIX=$prefix/\?" <<<"$env" && return 0
+    [ "$prefix" = "$HOME/.wine" ] && ! grep -q "^WINEPREFIX=" <<<"$env" && return 0
+  done; return 1
+}
+lutris "lutris:rungameid/$id" >/dev/null 2>&1 &
+for _ in $(seq 1 180); do running && break; sleep 1; done   # wait up to 3 min for start
+while running; do sleep 2; done

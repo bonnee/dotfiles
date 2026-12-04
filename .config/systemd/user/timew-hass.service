@@ -1,0 +1,6 @@
+[Unit]
+Description=Push timewarrior stats to Home Assistant
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/timew-hass

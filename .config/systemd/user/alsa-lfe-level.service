@@ -1,0 +1,12 @@
+[Unit]
+Description=Set ALSA Front/LFE to full scale (LFE trim is digital, in filter chain)
+After=pipewire.service pipewire-pulse.service wireplumber.service
+
+[Service]
+Type=oneshot
+ExecStart=amixer -c 1 sset 'LFE' 87
+ExecStart=amixer -c 1 sset 'Front' 87
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

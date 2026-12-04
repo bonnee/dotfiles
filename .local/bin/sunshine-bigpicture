@@ -1,0 +1,30 @@
+#!/bin/sh
+# Steam Big Picture for a Sunshine stream, on the streamed Dell (DP-2), fullscreen.
+#   sunshine-bigpicture        open Big Picture (Sunshine "detached" command)
+#   sunshine-bigpicture stop   close it and un-fullscreen the normal Steam window (Sunshine "undo")
+# Big Picture's window: class "steam", title "Steam Big Picture Mode".
+# The normal client window is also class "steam" but titled just "Steam": leave it alone.
+OUTPUT=DP-2
+BP='.window_properties.class? == "steam" and .name == "Steam Big Picture Mode"'
+
+if [ "$1" = stop ]; then
+  steam steam://close/bigpicture >/dev/null 2>&1 &
+  # The normal window reappears after Big Picture closes; make sure it isn't fullscreen.
+  for _ in $(seq 10); do
+    sleep 1
+    swaymsg '[class="steam" title="^Steam$"] fullscreen disable' >/dev/null 2>&1
+  done
+  exit 0
+fi
+
+swaymsg "focus output $OUTPUT" >/dev/null
+setsid steam steam://open/bigpicture >/dev/null 2>&1 < /dev/null &
+for _ in $(seq 30); do      # Big Picture may take a while and recreate its window
+  sleep 1
+  # Any Big Picture window that is not fullscreen on $OUTPUT (it may go fullscreen on its own,
+  # on whatever screen had focus): un-fullscreen, move to $OUTPUT, fullscreen again.
+  swaymsg -t get_tree | jq -r --arg out "$OUTPUT" ".nodes[] | select(.type==\"output\") | .name as \$o | .. | objects | select($BP) | select(\$o != \$out or .fullscreen_mode == 0) | .id" |
+  while read -r id; do
+    swaymsg "[con_id=$id] fullscreen disable, move container to output $OUTPUT, focus, fullscreen enable" >/dev/null
+  done
+done

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Push timewarrior stats to Home Assistant as sensors (REST API).
+
+Config: ~/.config/timew-hass/config  (KEY=VALUE lines)
+  HASS_URL=https://hass.pgl.bonnee.me
+  HASS_TOKEN=<long-lived access token>
+
+Usage: timew-hass [--dry-run]
+"""
+import json
+import subprocess
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+CONFIG = Path.home() / ".config/timew-hass/config"
+
+
+def load_config():
+    cfg = {}
+    for line in CONFIG.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            cfg[k.strip()] = v.strip()
+    return cfg
+
+
+def parse(ts):
+    return datetime.strptime(ts, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+
+
+def label(iv):
+    return " ".join(iv.get("tags") or ["(untagged)"])
+
+
+def hours(sec):
+    return round(sec / 3600, 2)
+
+
+def hm(sec):
+    m = int(sec // 60)
+    return f"{m // 60}:{m % 60:02d}"
+
+
+def totals(intervals, start, end, now):
+    per_tag, total = {}, 0.0
+    for iv in intervals:
+        s = max(parse(iv["start"]), start)
+        e = min(parse(iv["end"]) if "end" in iv else now, end)
+        sec = (e - s).total_seconds()
+        if sec <= 0:
+            continue
+        total += sec
+        per_tag[label(iv)] = per_tag.get(label(iv), 0) + sec
+    ranked = dict(sorted(per_tag.items(), key=lambda kv: -kv[1]))
+    return hours(total), hm(total), {k: hours(v) for k, v in ranked.items()}
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    now = datetime.now(timezone.utc)
+    local_now = now.astimezone()
+    day_start = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_start = day_start - timedelta(days=day_start.weekday())  # Monday
+    tomorrow = day_start + timedelta(days=1)
+
+    out = subprocess.run(["timew", "export", ":week"], capture_output=True,
+                         text=True, check=True).stdout
+    intervals = json.loads(out)
+
+    today_h, today_hm, today_tags = totals(intervals, day_start, tomorrow, now)
+    week_h, week_hm, week_tags = totals(intervals, week_start, tomorrow, now)
+    active = next((iv for iv in intervals if "end" not in iv), None)
+    elapsed = (now - parse(active["start"])).total_seconds() if active else 0
+
+    states = {
+        "sensor.timew_current": {
+            "state": label(active) if active else "idle",
+            "attributes": {
+                "friendly_name": "Timewarrior current",
+                "icon": "mdi:timer-play" if active else "mdi:timer-off",
+                "tags": (active.get("tags") or []) if active else [],
+                "started": parse(active["start"]).astimezone().isoformat() if active else None,
+                "elapsed_min": round(elapsed / 60),
+                "elapsed": hm(elapsed),
+            },
+        },
+        "binary_sensor.timew_tracking": {
+            "state": "on" if active else "off",
+            "attributes": {"friendly_name": "Timewarrior tracking", "icon": "mdi:timer"},
+        },
+        "sensor.timew_today": {
+            "state": today_h,
+            "attributes": {"friendly_name": "Timewarrior today", "unit_of_measurement": "h",
+                           "state_class": "measurement", "icon": "mdi:clock-outline",
+                           "hm": today_hm, "tags": today_tags},
+        },
+        "sensor.timew_week": {
+            "state": week_h,
+            "attributes": {"friendly_name": "Timewarrior this week", "unit_of_measurement": "h",
+                           "state_class": "measurement", "icon": "mdi:calendar-week",
+                           "hm": week_hm, "tags": week_tags},
+        },
+    }
+
+    if dry:
+        print(json.dumps(states, indent=2))
+        return
+
+    cfg = load_config()
+    base = cfg["HASS_URL"].rstrip("/")
+    for entity, body in states.items():
+        req = urllib.request.Request(
+            f"{base}/api/states/{entity}", data=json.dumps(body).encode(), method="POST",
+            headers={"Authorization": f"Bearer {cfg['HASS_TOKEN']}",
+                     "Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=10).read()
+
+
+if __name__ == "__main__":
+    main()

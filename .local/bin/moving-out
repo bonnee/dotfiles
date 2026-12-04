@@ -1,0 +1,8 @@
+#!/bin/sh
+# Launch Moving Out (Epic, installed with legendary) through umu/GE-Proton.
+export WINEPREFIX="$HOME/Games/moving-out-prefix"
+export GAMEID=umu-default
+export PROTONPATH=GE-Proton11-3
+export SDL_JOYSTICK_HIDAPI_PS3=1
+exec legendary launch 8e29583ae4b44a21883038668f7e301e \
+    --no-wine --wrapper "$HOME/.local/share/lutris/runtime/umu/umu-run" "$@"

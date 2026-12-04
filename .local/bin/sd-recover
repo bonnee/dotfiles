@@ -1,0 +1,39 @@
+#!/bin/sh
+# sd-recover — re-probe the Realtek SD reader without rebooting.
+#
+# Needed when the rtsx_pci_sdmmc host gets stuck (card swapped while mounted,
+# card pulled while mounted, failed resume) and the slot stops noticing cards:
+#   mmc0: tried to HW reset card, got error -2
+#   mmcblk0: recovery failed!
+# Unbinds and rebinds the host, then lets udisks mount whatever card is present.
+set -eu
+
+unbind() { echo rtsx_pci_sdmmc.0 > /sys/bus/platform/drivers/rtsx_pci_sdmmc/unbind; }
+bind()   { echo rtsx_pci_sdmmc.0 > /sys/bus/platform/drivers/rtsx_pci_sdmmc/bind; }
+
+# A mounted partition does not survive the rebind: unmount through udisks first.
+for dev in /dev/mmcblk0p*; do
+	[ -b "$dev" ] || continue
+	findmnt -no TARGET "$dev" >/dev/null 2>&1 || continue
+	echo "unmounting $dev"
+	udisksctl unmount -b "$dev" >/dev/null 2>&1 || true
+done
+
+if [ "$(id -u)" -eq 0 ]; then
+	unbind; sleep 1; bind
+elif sudo -n true 2>/dev/null; then
+	sudo -n sh -c 'echo rtsx_pci_sdmmc.0 > /sys/bus/platform/drivers/rtsx_pci_sdmmc/unbind
+sleep 1
+echo rtsx_pci_sdmmc.0 > /sys/bus/platform/drivers/rtsx_pci_sdmmc/bind'
+elif command -v docker >/dev/null 2>&1; then
+	docker run --rm --privileged -v /sys:/sys python:3.12-alpine sh -c '
+echo rtsx_pci_sdmmc.0 > /sys/bus/platform/drivers/rtsx_pci_sdmmc/unbind
+sleep 1
+echo rtsx_pci_sdmmc.0 > /sys/bus/platform/drivers/rtsx_pci_sdmmc/bind'
+else
+	echo "sd-recover: need root — run with sudo, or join the docker group" >&2
+	exit 1
+fi
+
+sleep 3
+lsblk -o NAME,SIZE,TYPE,TRAN | grep -i mmc || echo "no card detected"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Moonlight with PS3 adapter mapping. Kept in a script because the comma-separated
+# mapping breaks when the app menu passes the Exec line through `swaymsg exec`
+# (Sway splits commands at commas).
+export SDL_JOYSTICK_HIDAPI_PS3=1
+# GameSir over Bluetooth emulates a DS4 (054c:09cc) but does not work with
+# SDL's HIDAPI PS4 driver; use the kernel hid-playstation driver instead.
+export SDL_JOYSTICK_HIDAPI_PS4=0
+export SDL_GAMECONTROLLERCONFIG='03007a2e4c0500006802000000016800,PS3 Adapter,a:b0,b:b1,back:b4,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b5,leftshoulder:b9,leftstick:b7,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b10,rightstick:b8,righttrigger:a5,rightx:a2,righty:a3,start:b6,x:b3,y:b2,crc:2e7a,platform:Linux,'
+exec moonlight "$@"

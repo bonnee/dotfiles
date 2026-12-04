@@ -318,20 +318,20 @@ window#waybar.hidden {
   color: alpha(@foreground, 0.6);
 }
 
-/* timew: while a timer runs it becomes a pill like the audio group / backlight */
+/* timew: while a timer runs, accent top/bottom borders and no fill, like #battery */
 #custom-timew.active {
-  background: alpha(@accent, 0.18);
-  border-radius: 10px;
-  border: none;
-  margin: 3px 5px 3px 0;
   padding: 0 10px;
+  margin: 0 3px;
+  border-top: 2px solid @accent;
+  border-bottom: 2px solid @accent;
+  border-radius: 5px;
   color: @foreground;
 }
 
-/* Syncthing left conflict files in the timew database: red text, red-tinted pill */
+/* Syncthing left conflict files in the timew database: red text, red borders */
 #custom-timew.conflict {
   color: @color1;
 }
 #custom-timew.active.conflict {
-  background: alpha(@color1, 0.25);
+  border-color: @color1;
 }

@@ -36,20 +36,20 @@ _Last verified: 2026-12-04._
   which writes sysfs directly and refreshes the module with `SIGRTMIN+9`:
   | Action | Effect |
   |---|---|
-  | click | limit on (last saved value, default 80) ↔ off (0/100) |
-  | scroll | end threshold ±5 % (20–100); start = end − 5 |
-  | right-click (chip or `battery`) | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
+  | scroll | end threshold ±5 % (20–100); start = end − 5; 100 = no limit (0/100) |
+  | click | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
   Display: `󰂁 <end>%` with `@color4` top/bottom borders (limit), `󰂃 hold`
   with `@color3` borders, dimmed `󰁹` (off); no background fill, same border
   style as `#battery`. Styles are `#custom-charge.{on,hold,off}` in `style.css`.
-  Left click on `battery` is not used: it is the drawer leader with
-  `click-to-reveal`.
+  The `battery` module has no charge actions; its left click opens/closes the
+  drawer (`click-to-reveal`).
 - The script writes `end` before `start` when raising and `start` before `end`
   when lowering (start must stay below end).
-- State lives in `~/.local/state/charge-limit/` (`limit`, `mode`).
+- State lives in `~/.local/state/charge-limit/limit` (100 = off); it is
+  written on every scroll.
   `~/.config/systemd/user/charge-limit-restore.service` (enabled,
   `default.target`) runs `charge-limit.sh restore` at login and re-applies the
-  saved limit, or 0/100 when off. Hold is not saved or restored.
+  saved limit. Hold is not saved or restored.
 - TLP does not manage thresholds: the `START_/STOP_CHARGE_THRESH_BAT0` and
   `RESTORE_THRESHOLDS_ON_BAT` lines in `/etc/tlp.d/10-custom.conf` are
   commented out (2026-12-04). Before that, TLP set 79/80 at boot and the values

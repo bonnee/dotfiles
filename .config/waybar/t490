@@ -33,8 +33,7 @@
         "format-icons": ["&#xf244;","&#xf243;","&#xf242;","&#xf241;","&#xf240;"],
 	"format-plugged": " {capacity}%",
 	"format-charging": "󰂄 {capacity}%",
-	"tooltip-format": "Cycles:\t{cycles}\nSoH:\t{health}%\nRight-click: hold current charge",
-	"on-click-right": "$HOME/.config/waybar/scripts/charge-limit.sh hold",
+	"tooltip-format": "Cycles:\t{cycles}\nSoH:\t{health}%",
 	"states": {
 	    "low": 40,
 	    "warning": 25,
@@ -51,8 +50,7 @@
       "interval": 60,
       "signal": 9,
       "exec": "$HOME/.config/waybar/scripts/charge-limit.sh",
-      "on-click": "$HOME/.config/waybar/scripts/charge-limit.sh toggle",
-      "on-click-right": "$HOME/.config/waybar/scripts/charge-limit.sh hold",
+      "on-click": "$HOME/.config/waybar/scripts/charge-limit.sh hold",
       "on-scroll-up": "$HOME/.config/waybar/scripts/charge-limit.sh up",
       "on-scroll-down": "$HOME/.config/waybar/scripts/charge-limit.sh down"
     },

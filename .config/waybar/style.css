@@ -175,11 +175,11 @@ window#waybar.hidden {
 
 /* these three paint a light chip, so the glyph has to go back to dark */
 #power-profiles-daemon.power-saver {
-  background-color: @color3;
+  background-color: @color2;
   color: @background;
 }
 #power-profiles-daemon.balanced {
-  background-color: @color2;
+  background-color: @color4;
   color: @background;
 }
 #power-profiles-daemon.performance {

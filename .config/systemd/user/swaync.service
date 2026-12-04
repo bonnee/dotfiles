@@ -2,10 +2,11 @@
 Description=Sway Notification Center
 Documentation=https://github.com/ErikReider/SwayNotificationCenter
 PartOf=sway-session.target
-# Own the notification bus before
-# graphical-session.target, so XDG autostart apps (blueman-applet, ...) can notify.
+# No Before=graphical-session.target (unlike mako): swaync is GTK and queries
+# xdg-desktop-portal, which is After=graphical-session.target, before it takes
+# the bus name, so that ordering deadlocked until GTK's 25 s portal timeout
+# (and waybar waited with it). Early notifications D-Bus-activate it anyway.
 # Deliberately no "After=sway-session.target" (stop-ordering cycle).
-Before=graphical-session.target
 
 [Service]
 Type=dbus

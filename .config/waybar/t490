@@ -23,6 +23,7 @@
 	"battery",
 	"battery#power",
 	"power-profiles-daemon",
+	"custom/charge",
       ],
     },
     "battery": {
@@ -42,6 +43,14 @@
     "battery#power": {
       "format": "&#xf06d; {power:0.1f}W",
       "interval": 5
+    },
+    "custom/charge": {
+      "format": "{}",
+      "return-type": "json",
+      "interval": 60,
+      "signal": 9,
+      "exec": "$HOME/.config/waybar/scripts/charge-limit.sh",
+      "on-click": "$HOME/.config/waybar/scripts/charge-limit.sh toggle"
     },
     "power-profiles-daemon": {
       "format": "{icon}",

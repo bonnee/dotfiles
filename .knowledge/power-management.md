@@ -1,6 +1,6 @@
 # Power management — t490
 
-_Last verified: 2026-11-11._
+_Last verified: 2026-12-04._
 
 ## Overview
 
@@ -10,7 +10,7 @@ _Last verified: 2026-11-11._
 - Hibernation is configured and has been used successfully (Oct 19 and Oct 20
   2026): 32 GiB swap on `/dev/nvme0n1p3`, with
   `resume=UUID=7054f9a5-d64a-494e-8448-f6dba7cc16ea` in all systemd-boot entries.
-- Stack: TLP 1.10.2 (enabled/active), `tlp-pd` 1.10.2 (backend for the
+- Stack: TLP 1.11.0 (enabled/active), `tlp-pd` (backend for the
   power-profiles-daemon D-Bus API used by the Waybar profile switcher;
   the real `power-profiles-daemon` package is not installed), UPower 1.91.5,
   systemd-logind, swayidle 1.9.0.
@@ -23,6 +23,31 @@ _Last verified: 2026-11-11._
   starts on first use (Waybar at session start). TLP's “not enabled” warning
   is cosmetic. `tlpctl get` shows the active profile.
 - Intel Rapid Start is not available on this machine — see below.
+
+## Battery charge limit
+
+- `BAT0` exposes `charge_control_start_threshold` / `charge_control_end_threshold`
+  (root-only writable). UPower 1.91.5 reports `ChargeThresholdSupported=true`
+  and `ChargeThresholdSettingsSupported=3` (start and end).
+- **Waybar toggle (no root):** `custom/charge` in `group/power` runs
+  `~/.config/waybar/scripts/charge-limit.sh`. Click calls UPower's
+  `EnableChargeThreshold` over D-Bus and refreshes the module with
+  `SIGRTMIN+9`. Polkit action `org.freedesktop.UPower.enable-charging-limit`
+  is `allow_active=yes`, so no password is needed in the active session.
+  Shows `󰂁 <end>%` when on, `󰁹` when off; the tooltip shows the sysfs values.
+- Enabling via UPower writes **79/80** (tested 2026-12-04). udev reports
+  `CHARGE_LIMIT=75,80` from hwdb, but UPower used 79/80; the source of 79 is
+  assumed to be the sysfs values it read at startup (set by TLP). Disabling
+  writes 0/100.
+- Only on/off is possible without root; custom values need a hwdb
+  `CHARGE_LIMIT` override.
+- **Gotcha — TLP vs UPower:** `/etc/tlp.d/10-custom.conf` sets
+  `START_CHARGE_THRESH_BAT0=79`, `STOP_CHARGE_THRESH_BAT0=80`,
+  `RESTORE_THRESHOLDS_ON_BAT=1`. TLP applied them at boot on 2026-12-04
+  (02:42:59), yet sysfs read 0/100 later that morning with UPower's limit
+  disabled; UPower started 19 s after TLP. Assumed (not confirmed) that UPower
+  reset them. Both tools managing thresholds makes the result unpredictable;
+  removing the TLP lines is tracked in `TODO.md`.
 
 ## Idle flow and swayidle
 

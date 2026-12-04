@@ -1,8 +1,4 @@
 {
-  "theme": "auto",
-  "enabledPlugins": {
-    "clangd-lsp@claude-plugins-official": true
-  },
   "hooks": {
     "Notification": [
       {
@@ -26,5 +22,16 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "clangd-lsp@claude-plugins-official": true
+  },
+  "theme": "auto",
+  "preferredNotifChannel": "notifications_disabled",
+  "model": "opus",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    }
   }
 }

@@ -39,8 +39,9 @@ _Last verified: 2026-12-04._
   | click | limit on (last saved value, default 80) ↔ off (0/100) |
   | scroll | end threshold ±5 % (20–100); start = end − 5 |
   | right-click (chip or `battery`) | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
-  Display: `󰂁 <end>%` on `@color4` (limit), `󰂃 hold` on `@color3`, dimmed
-  `󰁹` (off). Styles are `#custom-charge.{on,hold,off}` in `style.css`.
+  Display: `󰂁 <end>%` with `@color4` top/bottom borders (limit), `󰂃 hold`
+  with `@color3` borders, dimmed `󰁹` (off); no background fill, same border
+  style as `#battery`. Styles are `#custom-charge.{on,hold,off}` in `style.css`.
   Left click on `battery` is not used: it is the drawer leader with
   `click-to-reveal`.
 - The script writes `end` before `start` when raising and `start` before `end`

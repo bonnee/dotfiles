@@ -155,19 +155,19 @@ window#waybar.hidden {
   border-radius: 5px;
 }
 
-/* charge limit (custom/charge): same chip shape as the profile switcher */
+/* charge limit (custom/charge): top/bottom borders like #battery, no fill */
 #custom-charge {
   padding: 0 10px;
-  border-radius: 10px;
-  margin-left: 3px;
+  margin: 0 3px;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 5px;
 }
 #custom-charge.on {
-  background-color: @color4;
-  color: @background;
+  border-color: @color4;
 }
 #custom-charge.hold {
-  background-color: @color3;
-  color: @background;
+  border-color: @color3;
 }
 #custom-charge.off {
   color: alpha(@foreground, 0.6);

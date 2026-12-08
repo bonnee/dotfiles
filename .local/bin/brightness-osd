@@ -1,8 +1,0 @@
-#!/bin/sh
-# brightness-osd <brightnessctl value>  e.g. 5%+ / 5%-
-# Sets the backlight with brightnessctl (via logind, no video group needed),
-# then shows the new level in the swayosd popup.
-brightnessctl -q -c backlight set "$1" || exit 1
-pct=$(brightnessctl -m -c backlight | cut -d, -f4 | tr -d %)
-osd --custom-icon display-brightness-symbolic \
-	--custom-progress "$(awk -v p="$pct" 'BEGIN { printf "%.2f", p / 100 }')"

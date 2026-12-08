@@ -14,7 +14,6 @@ trans="#00000000"
 alpha="D9"
 
 #magick "$wallpaper" -scale 50% -scale 10% -scale 1000% -scale 200% "$tmpbg"
-#"$HOME/.local/bin/blur_screen.sh" "$tmpbg"
 
 swaylock -f \
 --image $wallpaper \

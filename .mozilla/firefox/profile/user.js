@@ -32,7 +32,3 @@ user_pref("full-screen-api.transition-duration.leave", "0 0");
 
 // Smooth wheel scrolling: animate toward each hi-res wheel step instead of jumping
 user_pref("general.smoothScroll.msdPhysics.enabled", true);
-
-// Wheel speed: the hi-res wheel is now scaled correctly (1/15 notch per step),
-// which felt slow; 190% restores the earlier speed
-user_pref("mousewheel.default.delta_multiplier_y", 190);

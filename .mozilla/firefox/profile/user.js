@@ -25,5 +25,10 @@ user_pref("media.ffmpeg.vaapi.enabled", true);
 user_pref("gfx.webrender.all", true);
 
 
+// No "… is now full screen" banner, no zoom animation when entering fullscreen
+user_pref("full-screen-api.warning.timeout", 0);
+user_pref("full-screen-api.transition-duration.enter", "0 0");
+user_pref("full-screen-api.transition-duration.leave", "0 0");
+
 // Smooth wheel scrolling: animate toward each hi-res wheel step instead of jumping
 user_pref("general.smoothScroll.msdPhysics.enabled", true);

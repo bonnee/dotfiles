@@ -12,18 +12,6 @@ devices: (
         hires: true;
         invert: false;
         target: false;
-up: {
-        mode: "Axis";
-        axis: "REL_WHEEL";
-        // Adjust this multiplier:
-        axis_multiplier: 2;
-    };
-
-        down: {
-            mode: "Axis";
-            axis: "REL_WHEEL";
-            axis_multiplier: -0.1;
-        },
     };
     dpi: 2100;
 

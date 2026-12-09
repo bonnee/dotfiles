@@ -24,3 +24,6 @@ user_pref("browser.toolbars.bookmarks.visibility", "always");
 user_pref("media.ffmpeg.vaapi.enabled", true);
 user_pref("gfx.webrender.all", true);
 
+
+// Smooth wheel scrolling: animate toward each hi-res wheel step instead of jumping
+user_pref("general.smoothScroll.msdPhysics.enabled", true);

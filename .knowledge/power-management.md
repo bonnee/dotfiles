@@ -1,6 +1,6 @@
 # Power management — t490
 
-_Last verified: 2026-11-11._
+_Last verified: 2026-12-04._
 
 ## Overview
 
@@ -10,7 +10,7 @@ _Last verified: 2026-11-11._
 - Hibernation is configured and has been used successfully (Oct 19 and Oct 20
   2026): 32 GiB swap on `/dev/nvme0n1p3`, with
   `resume=UUID=7054f9a5-d64a-494e-8448-f6dba7cc16ea` in all systemd-boot entries.
-- Stack: TLP 1.10.2 (enabled/active), `tlp-pd` 1.10.2 (backend for the
+- Stack: TLP 1.11.0 (enabled/active), `tlp-pd` (backend for the
   power-profiles-daemon D-Bus API used by the Waybar profile switcher;
   the real `power-profiles-daemon` package is not installed), UPower 1.91.5,
   systemd-logind, swayidle 1.9.0.
@@ -23,6 +23,45 @@ _Last verified: 2026-11-11._
   starts on first use (Waybar at session start). TLP's “not enabled” warning
   is cosmetic. `tlpctl get` shows the active profile.
 - Intel Rapid Start is not available on this machine — see below.
+
+## Battery charge limit
+
+- `BAT0` sysfs: `charge_control_start_threshold`, `charge_control_end_threshold`,
+  `charge_behaviour` (`auto` / `inhibit-charge` / `force-discharge`).
+- `/etc/udev/rules.d/99-battery-charge-control.rules` (on `add` of `BAT0`)
+  chgrps these three files to `wheel` and adds `g+w`, so `bonnee` writes them
+  without root. Mode becomes `-rw-rw-r-- root wheel`.
+- **Waybar `custom/charge`** (in `group/power`, between `battery` and
+  `battery#power`) runs `~/.config/waybar/scripts/charge-limit.sh`,
+  which writes sysfs directly and refreshes the module with `SIGRTMIN+9`:
+  | Action | Effect |
+  |---|---|
+  | scroll | end threshold ±5 % (20–100); start = end − 5; 100 = no limit (0/100) |
+  | click | toggle `inhibit-charge` (hold: run on AC, battery neither charges nor drains) |
+  Display: `󰂁 <end>%` with `@color4` top/bottom borders (limit), `󰂃 hold`
+  with `@color3` borders, dimmed `󰁹` (off); no background fill and square
+  corners (`border-radius: 0`). Styles are `#custom-charge.{on,hold,off}` in `style.css`.
+  The `battery` module has no charge actions; its left click opens/closes the
+  drawer (`click-to-reveal`).
+- The script writes `end` before `start` when raising and `start` before `end`
+  when lowering (start must stay below end).
+- State lives in `~/.local/state/charge-limit/limit` (100 = off); it is
+  written on every scroll.
+  `~/.config/systemd/user/charge-limit-restore.service` (enabled,
+  `default.target`) runs `charge-limit.sh restore` at login and re-applies the
+  saved limit. Hold is not saved or restored.
+- TLP does not manage thresholds: the `START_/STOP_CHARGE_THRESH_BAT0` and
+  `RESTORE_THRESHOLDS_ON_BAT` lines in `/etc/tlp.d/10-custom.conf` are
+  commented out (2026-12-04). Before that, TLP set 79/80 at boot and the values
+  read 0/100 later; UPower (started 19 s after TLP, its limit disabled) is
+  assumed to have reset them (not confirmed).
+- UPower's own limit (`ChargeThresholdEnabled`, polkit
+  `org.freedesktop.UPower.enable-charging-limit`, `allow_active=yes`) is
+  disabled and not used; it supports on/off only, at fixed values. Enabling
+  it would write its own values over the script's.
+- Not verified: whether `inhibit-charge` survives suspend/resume, and whether
+  UPower rewrites thresholds at boot before the login restore runs (restore
+  runs after it, at login).
 
 ## Idle flow and swayidle
 

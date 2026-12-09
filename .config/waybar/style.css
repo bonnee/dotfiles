@@ -155,13 +155,31 @@ window#waybar.hidden {
   border-radius: 5px;
 }
 
+/* charge limit (custom/charge): top/bottom borders like #battery, no fill */
+#custom-charge {
+  padding: 0 10px;
+  margin: 0 3px;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+#custom-charge.on {
+  border-color: @color4;
+}
+#custom-charge.hold {
+  border-color: @color3;
+}
+#custom-charge.off {
+  color: alpha(@foreground, 0.6);
+}
+
 /* these three paint a light chip, so the glyph has to go back to dark */
 #power-profiles-daemon.power-saver {
-  background-color: @color3;
+  background-color: @color2;
   color: @background;
 }
 #power-profiles-daemon.balanced {
-  background-color: @color2;
+  background-color: @color4;
   color: @background;
 }
 #power-profiles-daemon.performance {
@@ -295,18 +313,25 @@ window#waybar.hidden {
     }
 }
 
-/* timew: red when Syncthing left conflict files in the timew database */
+/* timew: plain icon while idle, like bluetooth / idle_inhibitor */
+#custom-timew.idle {
+  color: alpha(@foreground, 0.6);
+}
+
+/* timew: while a timer runs, accent top/bottom borders and no fill, like #battery */
+#custom-timew.active {
+  padding: 0 10px;
+  margin: 0 3px;
+  border-top: 2px solid @accent;
+  border-bottom: 2px solid @accent;
+  border-radius: 5px;
+  color: @foreground;
+}
+
+/* Syncthing left conflict files in the timew database: red text, red borders */
 #custom-timew.conflict {
   color: @color1;
 }
-
-/* timew: inverted pill while a timer is running, like the sway mode indicator */
-#custom-timew.active {
-  background: @accent;
-  color: @background;
-  border-color: @foregroundTrans;
-}
-
 #custom-timew.active.conflict {
-  background: @color1;
+  border-color: @color1;
 }

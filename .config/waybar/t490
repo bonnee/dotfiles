@@ -21,6 +21,7 @@
       },
       "modules": [
 	"battery",
+	"custom/charge",
 	"battery#power",
 	"power-profiles-daemon",
       ],
@@ -40,8 +41,18 @@
 	},
     },
     "battery#power": {
-      "format": "&#xf06d; {power:0.1f}W",
+      "format": "&#xf06d; {power:.0f}W",
       "interval": 5
+    },
+    "custom/charge": {
+      "format": "{}",
+      "return-type": "json",
+      "interval": 60,
+      "signal": 9,
+      "exec": "$HOME/.config/waybar/scripts/charge-limit.sh",
+      "on-click": "$HOME/.config/waybar/scripts/charge-limit.sh hold",
+      "on-scroll-up": "$HOME/.config/waybar/scripts/charge-limit.sh up",
+      "on-scroll-down": "$HOME/.config/waybar/scripts/charge-limit.sh down"
     },
     "power-profiles-daemon": {
       "format": "{icon}",

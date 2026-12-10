@@ -225,13 +225,10 @@ before `user.slice` is frozen, so it covers manual, lid, power-key, and
 automatic sleep. The process runs as `bonnee`, not root. hypridle's
 `before_sleep_cmd` only locks.
 
-On arch23 (installed 2026-12-11) the unit is a single file with the UID-1000
-environment and `-i kdeconnect` built in, plus a `10-drain.conf` drop-in that
-replaces the fixed 0.5 s wait: it polls until no local player reports
-`Playing` (max 3 s), then sleeps 1 s for PipeWire to drain
-(`TimeoutStartSec=10s`); with only 0.5 s the sound card kept looping the last
-buffer after suspend there. t490 keeps the fixed 0.5 s wait. Neither host's
-`/etc` files are in the dotfiles repo.
+On arch23 (installed 2026-12-11) the base unit is a single file that already
+has the UID-1000 environment and `-i kdeconnect`, so it has no
+`20-uid-kdeconnect.conf`; `10-drain.conf` is the same as on t490. Neither
+host's `/etc` files are in the dotfiles repo.
 
 `systemctl start playerctl-pause.service` runs it on demand (pauses current
 players); `systemctl status playerctl-pause.service` shows the last run.

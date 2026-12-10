@@ -107,7 +107,6 @@
       "format": "{icon} {percent}%",
       "format-icons": ["󰃞", "󰃟", "󰃠"],
       "scroll-step": 10,
-      "tooltip-format": "Monitor brightness {percent}%"
     },
     "group/audio": {
       "orientation": "horizontal",

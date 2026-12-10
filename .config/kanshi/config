@@ -85,7 +85,7 @@ profile desk_phone {
   # Scale 2 (1170x540 logical): apps get usable room on the small screen. It
   # doesn't match the phone's physical size, so the pointer jumps a bit when
   # crossing from/to the Dell (accepted, 2026-12-04; 3.70 matched it).
-  output HEADLESS-1 position 3325,1440 scale 2 transform normal
+  output HEADLESS-1 position 3250,1440 scale 2 transform normal
 }
 
 profile {
@@ -96,3 +96,4 @@ profile {
     output HDMI-A-2 position 1920,0 mode 2560x1440@59.9510 scale 1.00 transform normal
     output eDP-1 position 0,0 mode 1920x1080@60.0080 scale 1.00 transform normal
 }
+

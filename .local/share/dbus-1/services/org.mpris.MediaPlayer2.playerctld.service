@@ -1,0 +1,6 @@
+# Override of /usr/share/dbus-1/services/: activation starts the systemd user unit
+# instead of a stray process, so there is only ever one playerctld.
+[D-BUS Service]
+Name=org.mpris.MediaPlayer2.playerctld
+Exec=/usr/bin/playerctld
+SystemdService=playerctld.service

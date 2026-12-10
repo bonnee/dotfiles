@@ -45,42 +45,14 @@ session with `uwsm stop` (not `swaymsg exit`).
   copy that would hold the bus name and make the unit fail.
   `playerctl -l` never lists playerctld itself; check with
   `busctl --user list | grep playerctld`.
-  - **Per host — the two files are not in the dotfiles repo.** The bindings
-    are shared (`config.d`), so every host that pulls them needs both files
-    created locally, or its media keys do nothing. Status: **t490** has them
-    (since 2026-12-10). **arch23** does not have them as of 2026-12-10 —
-    create them there with the contents below, then
+  - **Both files are tracked** (`~/.config/systemd/user/playerctld.service`,
+    `~/.local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service`);
+    only the enablement is per host. On a new host:
     `systemctl --user daemon-reload && systemctl --user enable --now playerctld.service`
     and `busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig`.
     If a stray `dbus-:…-org.mpris.MediaPlayer2.playerctld@….service` already
     holds the name, stop it first, then `systemctl --user reset-failed playerctld.service`.
-    Update this status line once done.
-
-    `~/.config/systemd/user/playerctld.service`:
-    ```ini
-    [Unit]
-    Description=playerctld: MPRIS proxy that follows the most recently active player
-    Documentation=man:playerctl(1)
-    PartOf=sway-session.target
-
-    [Service]
-    Type=dbus
-    BusName=org.mpris.MediaPlayer2.playerctld
-    ExecStart=/usr/bin/playerctld
-    Restart=on-failure
-    RestartSec=1
-
-    [Install]
-    WantedBy=sway-session.target
-    ```
-
-    `~/.local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service`:
-    ```ini
-    [D-BUS Service]
-    Name=org.mpris.MediaPlayer2.playerctld
-    Exec=/usr/bin/playerctld
-    SystemdService=playerctld.service
-    ```
+    Enabled on t490 and arch23 (2026-12-10).
 
 
 - Stale session state: `graphical-session.target` / `sway-session.target` are

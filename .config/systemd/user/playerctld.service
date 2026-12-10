@@ -1,0 +1,16 @@
+[Unit]
+Description=playerctld: MPRIS proxy that follows the most recently active player
+Documentation=man:playerctl(1)
+PartOf=sway-session.target
+
+[Service]
+# swayosd's --player playerctld only sees players already on the bus and does
+# not D-Bus-activate playerctld, so it has to be running before a media key.
+Type=dbus
+BusName=org.mpris.MediaPlayer2.playerctld
+ExecStart=/usr/bin/playerctld
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=sway-session.target

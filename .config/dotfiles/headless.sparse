@@ -45,6 +45,7 @@
 !/.config/logiops/
 !/.config/solaar/
 !/.config/hypr/
+!/.local/share/dbus-1/
 !/.config/phone-dash/
 !/.config/psd/
 !/.config/spotify-flags.conf

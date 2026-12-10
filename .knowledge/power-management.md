@@ -207,11 +207,15 @@ does not rely on `PATH`.
 (`Type=oneshot`, `User=bonnee`, `Before=sleep.target`,
 `WantedBy=sleep.target`) that runs `playerctl -a -i kdeconnect pause` as
 `bonnee` against the user bus (`XDG_RUNTIME_DIR=/run/user/1000`,
-`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`), then sleeps 0.5 s.
+`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`), then drains:
+the drop-in `10-drain.conf` (same file on both hosts, 2026-12-11) waits until
+no player reports `Playing` (max 3 s), then 1 s more (`TimeoutStartSec=10s`).
+The base unit's fixed 0.5 s was too short: audio was still in the buffer at
+suspend and the sound card looped it a few times.
 `-i kdeconnect` keeps it from pausing other devices' playback that KDE Connect
 mirrors here. On t490 the base unit still carries the old UID-123 paths and
-`ExecStart`; drop-ins override them: `10-drain.conf` (the 0.5 s
-`ExecStartPost`) and `20-uid-kdeconnect.conf` (UID-1000 environment, new
+`ExecStart`; drop-ins override them: `10-drain.conf` (the drain above) and
+`20-uid-kdeconnect.conf` (UID-1000 environment, new
 `ExecStart`; applied 2026-12-11 after the UID change 123 -> 1000 had left it
 failing with `D-Bus socket address not found`). A healthy run with nothing
 playing locally logs `No players found`. It runs before

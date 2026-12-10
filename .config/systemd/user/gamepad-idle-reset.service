@@ -1,5 +1,5 @@
 [Unit]
-Description=Count controller input as activity for swayidle
+Description=Count controller input as activity for hypridle
 PartOf=sway-session.target
 After=sway-session.target
 

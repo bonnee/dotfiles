@@ -13,8 +13,7 @@ _Last verified: 2026-12-10._
 - Stack: TLP 1.11.0 (enabled/active), `tlp-pd` (backend for the
   power-profiles-daemon D-Bus API used by the Waybar profile switcher;
   the real `power-profiles-daemon` package is not installed), UPower 1.91.5,
-  systemd-logind, hypridle 0.1.8 (swayidle 1.9.1 is installed but
-  disabled).
+  systemd-logind, hypridle 0.1.8.
 - TLP profile mapping (`tlp(8)`): `performance` uses `_AC` parameters,
   `balanced` uses `_BAT`, `power-saver` uses `_SAV` and falls back to `_BAT`
   for settings without a `_SAV` variant. Switching in Waybar calls
@@ -136,9 +135,11 @@ does not rely on `PATH`.
   starts when Sway starts `sway-session.target` after `uwsm finalize`.
   It must not be wanted by `graphical-session.target`: under uwsm that target
   is reached before the compositor is ready (see `session.md`).
-- `swayidle.service` is disabled and stopped (2026-12-10). The unit file,
-  `~/.local/bin/swayidle_tick.sh` and `~/.local/bin/dpms-on-if-off` are kept
-  but no longer used.
+- hypridle replaced swayidle on 2026-12-10; `swayidle.service`,
+  `swayidle_tick.sh` and `dpms-on-if-off` were deleted on 2026-12-10.
+- On arch23, `gamepad-idle-reset.service` restarts `hypridle.service` (at most
+  once a minute) on controller input, because sway does not count gamepad input
+  as activity; the restart re-arms hypridle's timers.
 
 ## Sleep operation and triggers
 

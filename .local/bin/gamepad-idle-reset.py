@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Treat controller input as user activity for swayidle.
+"""Treat controller input as user activity for hypridle.
 
 sway only counts keyboard/mouse/touch as activity, so playing with a controller
-lets swayidle turn the screens off, lock, and suspend. This watches every
+lets hypridle turn the screens off, lock, and suspend. This watches every
 gamepad/joystick (including Sunshine's virtual pads) and, on real input,
-restarts swayidle.service (at most once a minute), which re-arms its timers,
-the same trick swayidle_tick.sh uses.
+restarts hypridle.service (at most once a minute), which re-arms its timers.
 """
 import select, subprocess, time
 import evdev
 from evdev import ecodes as e
 
-RESET_EVERY = 60      # seconds between swayidle restarts while playing
+RESET_EVERY = 60      # seconds between hypridle restarts while playing
 RESCAN_EVERY = 3      # seconds between hotplug scans
 STICK_THRESHOLD = 0.5 # fraction of half-range a stick must move (ignores drift)
 
@@ -70,5 +69,5 @@ while True:
             dev.close(); del devices[path]; continue
         if any(activity(ev, sticks) for ev in events) and time.monotonic() - last_reset > RESET_EVERY:
             last_reset = time.monotonic()
-            subprocess.run(["systemctl", "--user", "restart", "swayidle.service"])
+            subprocess.run(["systemctl", "--user", "restart", "hypridle.service"])
             subprocess.run(["swaymsg", "output * dpms on"], stdout=subprocess.DEVNULL)

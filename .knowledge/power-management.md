@@ -115,10 +115,12 @@ does not rely on `PATH`.
 - `lockw.sh` runs `swaylock -f` with pywal colors and has a `pgrep -x swaylock`
   guard, so the 330 s lock, a manual `loginctl lock-session` and the
   before-sleep lock never start a second locker.
-- `can_dpms.sh` exits 0 (skip DPMS off) only when media is playing and the
-  default sink looks external; otherwise it exits 1, so on the internal eDP-1
+- `can_dpms.sh` exits 0 (skip DPMS off) only when any MPRIS player is playing
+  (`playerctl -a status`) and the default sink looks external; otherwise it exits 1, so on the internal eDP-1
   panel `dpms off` runs.
-- `can_sleep.sh` exits 0 when a player reports `Playing`, 1 otherwise, 2 if
+- `can_sleep.sh` exits 0 when any MPRIS player reports `Playing`
+  (`playerctl -a status`; plain `playerctl status` queries only one player),
+  1 otherwise, 2 if
   `playerctl` is missing (`! can_sleep.sh` then defers forever).
 
 ### Service wiring
@@ -390,5 +392,5 @@ loginctl lock-session          # hypridle lock_cmd -> lockw.sh
 journalctl --user -u hypridle -b   # registered listeners, condition_cmd results
 systemd-inhibit --list         # hypridle's sleep delay lock
 loginctl show-user bonnee -p Linger State Service   # linger / user manager state
-playerctl status
+playerctl -a status
 ```

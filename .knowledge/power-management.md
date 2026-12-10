@@ -1,6 +1,6 @@
 # Power management — t490
 
-_Last verified: 2026-12-04._
+_Last verified: 2026-12-10._
 
 ## Overview
 
@@ -72,7 +72,7 @@ _Last verified: 2026-12-04._
 |---|---|
 | logind lock | `lockw.sh` |
 | 300 s idle | `can_dpms.sh \|\| swaymsg "output * dpms off"` |
-| activity after 300 s | `swaymsg "output * dpms on"` |
+| activity after 300 s | `dpms-on-if-off` |
 | 330 s idle | `lockw.sh` |
 | 600 s idle | `swayidle_tick.sh` |
 | before sleep | `lockw.sh` |
@@ -83,11 +83,17 @@ _Last verified: 2026-12-04._
   `Restart=on-failure`, `RestartSec=1`. The guard handles `MAINPID` already
   being unset at session shutdown. The tick handler restarts the unit to re-arm;
   SIGKILL avoids stale `resume` commands switching the display back on.
-- A no-op `timeout 1 'true'` with the same
-  `resume 'swaymsg "output * dpms on"'` keeps a DPMS resume handler alive across
-  the tick restarts. A restart discards the pending 300 s resume handler;
-  without this, input after a tick restart left the screen DPMS-off until a
-  suspend/resume.
+- A no-op `timeout 1 'true'` with the same `resume 'dpms-on-if-off'` keeps a
+  DPMS resume handler alive across the tick restarts. A restart discards the
+  pending 300 s resume handler; without this, input after a tick restart left
+  the screen DPMS-off until a suspend/resume.
+- `~/.local/bin/dpms-on-if-off` runs `swaymsg "output * dpms on"` only when an
+  output reports `power`/`dpms` false. An unconditional `output * dpms on` on an
+  output that is already on makes sway re-send `wl_output` geometry and send
+  `wl_pointer.leave`+`enter` to the surface under the cursor; with the 1 s
+  timeout that fired on the first click after ≥1 s without input, and the
+  button release got lost (Firefox needed 2–3 clicks or opened the long-press AI
+  link preview). Verified with `WAYLAND_DEBUG=1` on a test Firefox instance.
 - `KillMode=process`: the tick restart kills only the swayidle main PID; the
   `swaylock` child started by `lockw.sh` stays in the cgroup and survives. With
   the default `control-group`, the restart killed the lock screen, which could

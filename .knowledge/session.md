@@ -1,6 +1,6 @@
 # Graphical session startup (uwsm + Sway)
 
-_Last verified: 2026-11-10._
+_Last verified: 2026-12-10._
 
 Sway is started by **uwsm** from `~/.zprofile` when logging in on **tty1**.
 Other VTs stay plain login shells.
@@ -48,9 +48,11 @@ session with `uwsm stop` (not `swaymsg exit`).
   once `WAYLAND_DISPLAY` and `SWAYSOCK` are importable. The
   `~/.config/systemd/user/graphical-session.target.wants/sway-session.target`
   symlink was removed on 2026-11-10; do not re-add it. Under uwsm it starts
-  swayidle/kanshi/polkit-gnome before `wayland-wm@sway.desktop.service`, and
-  they fail to connect to the compositor (swayidle exits 253, then hits the
-  start limit).
+  the idle manager/kanshi/polkit-gnome before `wayland-wm@sway.desktop.service`,
+  and they fail to connect to the compositor (swayidle exited 253, then hit the
+  start limit). The same applies to units wanted by `graphical-session.target`
+  directly: `hypridle.service` ships `WantedBy=graphical-session.target`, and a
+  drop-in moves it to `sway-session.target` (see `power-management.md`).
 - `poweralertd.service` is wanted by `graphical-session.target` and starts
   before `mako`; it can fail with `could not send state update notification:
   No such device or address` and hit the start limit. A drop-in
@@ -58,9 +60,6 @@ session with `uwsm stop` (not `swaymsg exit`).
   `RestartSec=1s` and `StartLimitBurst=10` so it retries after `mako`. The unit
   remains ordered before `graphical-session.target`; moving it to
   `sway-session.target` with `After=mako` would be the ordering fix.
-- `swayidle.service`'s `ExecStop` is guarded with
-  `/bin/sh -c 'kill -9 "$$MAINPID" 2>/dev/null || true'` because `MAINPID` can
-  already be unset at session shutdown.
 - **polkit and the uwsm session.** Sway (and every GUI child, including
   waybar) lives in `user@123.service/session.slice/wayland-wm@sway.desktop.service`,
   which logind reports as the `manager-early` session

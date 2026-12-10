@@ -13,7 +13,8 @@ _Last verified: 2026-12-10._
 - Stack: TLP 1.11.0 (enabled/active), `tlp-pd` (backend for the
   power-profiles-daemon D-Bus API used by the Waybar profile switcher;
   the real `power-profiles-daemon` package is not installed), UPower 1.91.5,
-  systemd-logind, swayidle 1.9.0.
+  systemd-logind, hypridle 0.1.8 (swayidle 1.9.1 is installed but
+  disabled).
 - TLP profile mapping (`tlp(8)`): `performance` uses `_AC` parameters,
   `balanced` uses `_BAT`, `power-saver` uses `_SAV` and falls back to `_BAT`
   for settings without a `_SAV` variant. Switching in Waybar calls
@@ -63,66 +64,79 @@ _Last verified: 2026-12-10._
   UPower rewrites thresholds at boot before the login restore runs (restore
   runs after it, at login).
 
-## Idle flow and swayidle
+## Idle flow and hypridle
 
-`~/.config/systemd/user/swayidle.service` (enabled, active, part of
-`sway-session.target`) runs `swayidle -w` with:
+hypridle 0.1.8 is the idle manager. Config: `~/.config/hypr/hypridle.conf`
+(the default path; the unit runs plain `/usr/bin/hypridle`). Commands use
+absolute paths: hyprlang treats `$NAME` as its own variables, and the service
+does not rely on `PATH`.
 
-| Event | Command |
-|---|---|
-| logind lock | `lockw.sh` |
-| 300 s idle | `can_dpms.sh \|\| swaymsg "output * dpms off"` |
-| activity after 300 s | `dpms-on-if-off` |
-| 330 s idle | `lockw.sh` |
-| 600 s idle | `swayidle_tick.sh` |
-| before sleep | `lockw.sh` |
-| after resume | `sleep 1; swaymsg "output * dpms on"; swaymsg "output * power on"` |
+| Event | Condition | Command |
+|---|---|---|
+| logind Lock (`lock_cmd`) | — | `~/.local/bin/lockw.sh` |
+| 300 s idle | `! can_dpms.sh` (no retry) | `swaymsg "output * dpms off"` |
+| activity after the 300 s action ran | — | `swaymsg "output * dpms on"` |
+| 330 s idle | — | `loginctl lock-session` |
+| 600 s idle | `! can_sleep.sh`, `condition_retry = 60` | `systemctl suspend-then-hibernate` |
+| PrepareForSleep (`before_sleep_cmd`) | — | `loginctl lock-session` |
+| after sleep (`after_sleep_cmd`) | — | `sleep 1; swaymsg "output * dpms on"; swaymsg "output * power on"` |
 
 - Idle timings: screen off at 5 min, lock at 5.5 min, suspend at 10 min.
-- `ExecStop=/bin/sh -c 'kill -9 "$$MAINPID" 2>/dev/null || true'`;
-  `Restart=on-failure`, `RestartSec=1`. The guard handles `MAINPID` already
-  being unset at session shutdown. The tick handler restarts the unit to re-arm;
-  SIGKILL avoids stale `resume` commands switching the display back on.
-- A no-op `timeout 1 'true'` with the same `resume 'dpms-on-if-off'` keeps a
-  DPMS resume handler alive across the tick restarts. A restart discards the
-  pending 300 s resume handler; without this, input after a tick restart left
-  the screen DPMS-off until a suspend/resume.
-- `~/.local/bin/dpms-on-if-off` runs `swaymsg "output * dpms on"` only when an
-  output reports `power`/`dpms` false. An unconditional `output * dpms on` on an
-  output that is already on makes sway re-send `wl_output` geometry and send
-  `wl_pointer.leave`+`enter` to the surface under the cursor; with the 1 s
-  timeout that fired on the first click after ≥1 s without input, and the
-  button release got lost (Firefox needed 2–3 clicks or opened the long-press AI
-  link preview). Verified with `WAYLAND_DEBUG=1` on a test Firefox instance.
-- `KillMode=process`: the tick restart kills only the swayidle main PID; the
-  `swaylock` child started by `lockw.sh` stays in the cgroup and survives. With
-  the default `control-group`, the restart killed the lock screen, which could
-  leave a corrupted/red display until the next suspend/resume.
+- Locking goes through logind: the 330 s listener and `before_sleep_cmd` run
+  `loginctl lock-session`; hypridle receives the `Lock` signal of its session
+  and runs `lock_cmd`. hypridle resolves the session with
+  `GetSession("auto")`; from the user manager this is the tty1 session
+  (`/org/freedesktop/login1/session/_350`, session 50 on 2026-12-10), the
+  same one `loginctl` resolves from a user service.
+- `condition_cmd` runs via `/bin/sh -c` when the timeout fires: exit 0 runs
+  `on-timeout`, non-zero defers it. With `condition_retry` set, hypridle
+  re-runs the condition every N seconds while the user stays idle (checked on
+  its ~5 s event-loop tick); without it, a blocked action waits for the next
+  idle stretch. `on-resume` runs only if that listener's `on-timeout` actually
+  ran, so a skipped screen-off never triggers a `dpms on`.
+- The 600 s listener therefore re-checks playback every 60 s and suspends at
+  the first check after playback stops (there is no grace period after
+  playback ends). The 300 s listener has no retry: if music plays on an
+  external sink at 300 s, the screen stays on for the rest of that idle
+  stretch.
+- hypridle honors Wayland idle inhibitors, `org.freedesktop.ScreenSaver`
+  inhibits (it owns that name on the session bus) and systemd `idle`
+  inhibitors; no listener sets `ignore_inhibit`.
+- `ext_idle_notifier_v1` is bound at v2 (Sway 1.12 / wlroots 0.20).
+- Sleep and the lock: `inhibit_sleep = 1`. hypridle holds a logind `sleep`
+  delay lock (`systemd-inhibit --list`: WHO `hypridle`, MODE `delay`). On
+  PrepareForSleep it spawns `before_sleep_cmd` asynchronously and releases the
+  lock right away; it does not wait for the locker. Value `3` (and the
+  lock-aware branch of the default `2`) need `hyprland-lock-notify-v1`, which
+  Sway does not provide (hypridle logs `Compositor is missing
+  hyprland-lock-notify-v1!`); with `3` hypridle would take no delay lock at
+  all. Consequence: swaylock is not guaranteed to be up before the machine
+  suspends (swayidle `-w` waited for `lockw.sh`); tracked in `TODO.md`.
 - `lockw.sh` runs `swaylock -f` with pywal colors and has a `pgrep -x swaylock`
-  guard so a fresh swayidle cycle does not spawn a second locker.
+  guard, so the 330 s lock, a manual `loginctl lock-session` and the
+  before-sleep lock never start a second locker.
 - `can_dpms.sh` exits 0 (skip DPMS off) only when media is playing and the
   default sink looks external; otherwise it exits 1, so on the internal eDP-1
   panel `dpms off` runs.
 - `can_sleep.sh` exits 0 when a player reports `Playing`, 1 otherwise, 2 if
-  `playerctl` is missing. It is no longer referenced by the unit; kept for
-  reference.
+  `playerctl` is missing (`! can_sleep.sh` then defers forever).
 
-### `swayidle_tick.sh` (the 600 s handler)
+### Service wiring
 
-`timeout` commands fire once per idle stretch; they re-arm only on input or a
-fresh swayidle process. The handler owns the re-check logic with two `/tmp`
-markers (`/tmp/.swayidle-saw-playback`, `/tmp/.swayidle-grace`; cleared on
-boot):
-
-| State | Action |
-|---|---|
-| playing | touch saw, rm grace, `systemctl --user restart swayidle.service &` |
-| quiet, never played | rm grace, `systemctl suspend-then-hibernate &` |
-| quiet, saw playing, no grace | touch grace, restart swayidle |
-| quiet, saw playing, grace armed | rm both markers, `systemctl suspend-then-hibernate &` |
-
-The self-restart was tested with a throwaway unit: a systemd service restarting
-itself from its own cgroup completes reliably.
+- The packaged unit `/usr/lib/systemd/user/hypridle.service` is used
+  (`PartOf=`/`After=`/`WantedBy=graphical-session.target`,
+  `ConditionEnvironment=WAYLAND_DISPLAY`, `Restart=on-failure`).
+- Drop-in `~/.config/systemd/user/hypridle.service.d/sway-session.conf` adds
+  `PartOf=sway-session.target` and replaces the install target with
+  `WantedBy=sway-session.target` (`WantedBy=` reset first). `systemctl --user
+  enable hypridle` creates
+  `~/.config/systemd/user/sway-session.target.wants/hypridle.service`, so it
+  starts when Sway starts `sway-session.target` after `uwsm finalize`.
+  It must not be wanted by `graphical-session.target`: under uwsm that target
+  is reached before the compositor is ready (see `session.md`).
+- `swayidle.service` is disabled and stopped (2026-12-10). The unit file,
+  `~/.local/bin/swayidle_tick.sh` and `~/.local/bin/dpms-on-if-off` are kept
+  but no longer used.
 
 ## Sleep operation and triggers
 
@@ -137,8 +151,7 @@ itself from its own cgroup completes reliably.
   overrides the four keys. Long press remains hibernate.
 - `~/.local/bin/pwrmenu.sh` “Suspend” calls
   `systemctl suspend-then-hibernate`; “Hibernate” calls `systemctl hibernate`.
-- `~/.local/bin/swayidle_tick.sh` calls
-  `systemctl suspend-then-hibernate` in both suspend branches.
+- hypridle's 600 s listener calls `systemctl suspend-then-hibernate`.
 - The legacy i3 config (`~/.config/i3/config`, not used by the current Sway
   session) has the same suspend binding updated.
 - A bare `systemctl suspend` is still plain suspend; use
@@ -147,8 +160,8 @@ itself from its own cgroup completes reliably.
 ### IdleAction
 
 - `IdleAction` is unset, so logind uses the default `ignore`.
-- `swayidle` has no `idlehint`, and the current session reports `IdleHint=no`;
-  logind idle actions are not used. `IdleAction` should stay unset: swayidle
+- hypridle does not set a logind idle hint, and logind idle actions are not
+  used. `IdleAction` should stay unset: hypridle
   owns idle policy and is media-aware, while logind handles hardware events
   (lid, power key, suspend key).
 
@@ -189,8 +202,8 @@ itself from its own cgroup completes reliably.
 `systemd-suspend.service`, `systemd-hibernate.service`, and
 `systemd-suspend-then-hibernate.service` (all are `After=sleep.target`) and
 before `user.slice` is frozen, so it covers manual, lid, power-key, and
-automatic sleep. The process runs as `bonnee`, not root. `swayidle`'s
-`before-sleep` now only runs `lockw.sh`.
+automatic sleep. The process runs as `bonnee`, not root. hypridle's
+`before_sleep_cmd` only locks.
 
 `systemctl start playerctl-pause.service` runs it on demand (pauses current
 players); `systemctl status playerctl-pause.service` shows the last run.
@@ -251,13 +264,14 @@ The delay is in the suspend path, not resume. If it recurs, check
 
 ### Stale SWAYSOCK after a Sway restart
 
-`swayidle.service` and `libinput-gestures.service` inherit `SWAYSOCK` when they
-start. After the Sway session restarted on 2026-10-21, both still pointed at the
-dead `/run/user/123/sway-ipc.123.2205.sock`; their `swaymsg` children failed
-with `Unable to connect ...` after every resume, so swayidle's after-resume and
-DPMS commands were no-ops. Restarting both user services on 2026-10-23 gave them
-the current socket. Restart them after a Sway restart:
-`systemctl --user restart swayidle.service libinput-gestures.service`.
+User services inherit `SWAYSOCK` when they start. After the Sway session
+restarted on 2026-10-21, the idle manager (then swayidle) and
+`libinput-gestures.service` still pointed at the dead
+`/run/user/123/sway-ipc.123.2205.sock`; their `swaymsg` children failed with
+`Unable to connect ...` after every resume, so the after-resume and DPMS
+commands were no-ops. `hypridle.service` runs `swaymsg` the same way. If a
+service survives a Sway restart, restart it:
+`systemctl --user restart hypridle.service libinput-gestures.service`.
 
 ### Resume input/lock delay (2026-10-23)
 
@@ -267,9 +281,9 @@ caps-lock LED stayed off while the lock screen was up (it works normally) and th
 input path was not active during the stall. The keyboard path is kmonad's virtual
 `t490` device (the physical `AT Translated Set 2 keyboard` is grabbed by kmonad).
 
-As of 2026-10-23, the swayidle `after-resume` command restarts
-`kmonad@t490.service` after a 1 s settle, before the DPMS commands, to re-create
-the input path. Verify on the next resume.
+A `kmonad@t490.service` restart in the swayidle `after-resume` command was
+added on 2026-10-23 and removed again on 2026-11-10 (dotfiles commit
+`543f7b70`). hypridle's `after_sleep_cmd` does not restart kmonad either.
 
 ### SD card reader lost after resume (2026-11-02)
 
@@ -338,7 +352,7 @@ BIOS `Config -> Power` menu is the place to confirm).
   the user bus is absent and `systemctl --user` fails with
   `Failed to connect to user scope bus via local transport: No such file or
   directory`. Everything in the user slice then stays down: `ssh-tpm-agent`,
-  `swayidle`, `kmonad@t490`, `pipewire`, rclone mounts,
+  the idle manager, `kmonad@t490`, `pipewire`, rclone mounts,
   `sway-session.target`.
 - Symptom before linger was re-enabled at 15:30: sway started from tty1 but ran
   with no hardware — `swaymsg -t get_outputs` returned `[]`, `get_seats`
@@ -371,8 +385,10 @@ systemd-analyze cat-config systemd/sleep.conf
 systemd-analyze cat-config systemd/logind.conf
 cat /sys/power/state /sys/power/mem_sleep /sys/power/disk
 journalctl -k -b | grep -E 'PM: suspend|Freezing'
-systemctl --user restart swayidle.service libinput-gestures.service  # after a Sway restart
-loginctl lock-session          # triggers swayidle's `lock` -> lockw.sh
+systemctl --user restart hypridle.service libinput-gestures.service  # after a Sway restart
+loginctl lock-session          # hypridle lock_cmd -> lockw.sh
+journalctl --user -u hypridle -b   # registered listeners, condition_cmd results
+systemd-inhibit --list         # hypridle's sleep delay lock
 loginctl show-user bonnee -p Linger State Service   # linger / user manager state
 playerctl status
 ```

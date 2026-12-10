@@ -205,14 +205,16 @@ does not rely on `PATH`.
 
 `/etc/systemd/system/playerctl-pause.service` is a system oneshot
 (`Type=oneshot`, `User=bonnee`, `Before=sleep.target`,
-`WantedBy=sleep.target`, `ExecStart=-/usr/bin/playerctl -a pause`) with
-`HOME`, `XDG_RUNTIME_DIR=/run/user/123`, and
-`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/123/bus`. **Broken since the
-UID change from 123 to 1000** (early December 2026): `/run/user/123` does not
-exist, so every run logs `D-Bus socket address not found` / `No players found`
-and pauses nothing (the `-` prefix hides the failure). It also pauses KDE
-Connect players, i.e. other devices' playback. A drop-in fixing both is
-staged, see `TODO.md`. The service exists only on t490. It runs before
+`WantedBy=sleep.target`) that runs `playerctl -a -i kdeconnect pause` as
+`bonnee` against the user bus (`XDG_RUNTIME_DIR=/run/user/1000`,
+`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`), then sleeps 0.5 s.
+`-i kdeconnect` keeps it from pausing other devices' playback that KDE Connect
+mirrors here. On t490 the base unit still carries the old UID-123 paths and
+`ExecStart`; drop-ins override them: `10-drain.conf` (the 0.5 s
+`ExecStartPost`) and `20-uid-kdeconnect.conf` (UID-1000 environment, new
+`ExecStart`; applied 2026-12-11 after the UID change 123 -> 1000 had left it
+failing with `D-Bus socket address not found`). A healthy run with nothing
+playing locally logs `No players found`. It runs before
 `systemd-suspend.service`, `systemd-hibernate.service`, and
 `systemd-suspend-then-hibernate.service` (all are `After=sleep.target`) and
 before `user.slice` is frozen, so it covers manual, lid, power-key, and

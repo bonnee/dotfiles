@@ -114,13 +114,19 @@ does not rely on `PATH`.
 - `lockw.sh` runs `swaylock -f` with pywal colors and has a `pgrep -x swaylock`
   guard, so the 330 s lock, a manual `loginctl lock-session` and the
   before-sleep lock never start a second locker.
-- `can_dpms.sh` exits 0 (skip DPMS off) only when any MPRIS player is playing
-  (`playerctl -a status`) and the default sink looks external; otherwise it exits 1, so on the internal eDP-1
+- `can_dpms.sh` exits 0 (skip DPMS off) only when any local MPRIS player is playing
+  (`playerctl -a -i kdeconnect status`) and the default sink looks external; otherwise it exits 1, so on the internal eDP-1
   panel `dpms off` runs.
-- `can_sleep.sh` exits 0 when any MPRIS player reports `Playing`
-  (`playerctl -a status`; plain `playerctl status` queries only one player),
+- `can_sleep.sh` exits 0 when any local MPRIS player reports `Playing`
+  (`playerctl -a -i kdeconnect status`; plain `playerctl status` queries only
+  one player),
   1 otherwise, 2 if
   `playerctl` is missing (`! can_sleep.sh` then defers forever).
+- Both skip KDE Connect players (`-i kdeconnect`): kdeconnectd mirrors the
+  players of paired devices (the phone, the other PC) as local MPRIS players
+  named `kdeconnect.mpris_*` with Identity e.g. `Spotify - arch23`. Without
+  the filter, music playing on arch23 kept t490 awake (seen 2026-12-11).
+  `playerctl -a -i kdeconnect status` lists only this machine's players.
 
 ### Service wiring
 
@@ -201,7 +207,12 @@ does not rely on `PATH`.
 (`Type=oneshot`, `User=bonnee`, `Before=sleep.target`,
 `WantedBy=sleep.target`, `ExecStart=-/usr/bin/playerctl -a pause`) with
 `HOME`, `XDG_RUNTIME_DIR=/run/user/123`, and
-`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/123/bus`. It runs before
+`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/123/bus`. **Broken since the
+UID change from 123 to 1000** (early December 2026): `/run/user/123` does not
+exist, so every run logs `D-Bus socket address not found` / `No players found`
+and pauses nothing (the `-` prefix hides the failure). It also pauses KDE
+Connect players, i.e. other devices' playback. A drop-in fixing both is
+staged, see `TODO.md`. The service exists only on t490. It runs before
 `systemd-suspend.service`, `systemd-hibernate.service`, and
 `systemd-suspend-then-hibernate.service` (all are `After=sleep.target`) and
 before `user.slice` is frozen, so it covers manual, lid, power-key, and
@@ -347,7 +358,7 @@ BIOS `Config -> Power` menu is the place to confirm).
 
 - Lingering is enabled: `/var/lib/systemd/linger/bonnee` exists (created
   2026-10-24 15:30), `loginctl show-user bonnee` reports `Linger=yes`, and
-  `user@123.service` runs. The manager appears as a `manager-early` session
+  `user@1000.service` runs. The manager appears as a `manager-early` session
   (`Class=manager-early`, no TTY, no seat).
 - The tty logins themselves stay `Class=user-light` (`Service=login`;
   `Type=wayland` once sway has started). User-light sessions do not activate a

@@ -82,7 +82,7 @@ session with `uwsm stop` (not `swaymsg exit`).
   remains ordered before `graphical-session.target`; moving it to
   `sway-session.target` with `After=mako` would be the ordering fix.
 - **polkit and the uwsm session.** Sway (and every GUI child, including
-  waybar) lives in `user@123.service/session.slice/wayland-wm@sway.desktop.service`,
+  waybar) lives in `user@1000.service/session.slice/wayland-wm@sway.desktop.service`,
   which logind reports as the `manager-early` session
   (`loginctl list-sessions`: Class `manager-early`, no seat). Polkit cannot map
   such a process to a seat session, so policy defaults using
@@ -123,7 +123,7 @@ session with `uwsm stop` (not `swaymsg exit`).
 ## State
 
 The current session runs under uwsm: sway is
-`wayland-wm@sway.desktop.service` inside `user@123.service`, started
-2026-11-10 22:42, so the uwsm path above is active. The processes therefore
+`wayland-wm@sway.desktop.service` inside `user@1000.service`, started
+2026-12-08 21:17, so the uwsm path above is active. The processes therefore
 belong to logind's `manager-early` session (no seat) — see the polkit
 consequence below.

@@ -18,8 +18,9 @@ command -v playerctl > /dev/null 2>&1 || {
     exit 1
 }
 
-# Check if music is playing on an external display
-if playerctl -a status --format "{{ uc(status) }}" 2> /dev/null | grep -q "PLAYING" && is_external_display; then
+# Check if music is playing on an external display (local players only:
+# -i kdeconnect skips players KDE Connect mirrors from other devices)
+if playerctl -a -i kdeconnect status --format "{{ uc(status) }}" 2> /dev/null | grep -q "PLAYING" && is_external_display; then
     exit 0  # Music playing on an external display
 else
     exit 1  # No music playing or not on an external display

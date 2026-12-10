@@ -32,6 +32,19 @@ session with `uwsm stop` (not `swaymsg exit`).
   adds an `ExecStartPre` that waits (max 10 s) for the watcher via `gdbus`, so
   the failure never happens; there is deliberately no restart loop, so a real
   failure shows at most one dialog.
+- Media keys: the `XF86Audio{Play,Pause,Next,Prev,Stop}` bindings in
+  `~/.config/sway/config.d/60_hotkeys.conf` run `osd --player playerctld
+  --playerctl …`, so the keys follow the most recently active MPRIS player.
+  swayosd only sees players already on the bus and does **not** D-Bus-activate
+  playerctld (with playerctld not running, the keys do nothing). playerctld
+  therefore runs as `~/.config/systemd/user/playerctld.service` (`Type=dbus`,
+  wanted by `sway-session.target`), and
+  `~/.local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service`
+  adds `SystemdService=playerctld.service`, so on-demand activation (e.g.
+  `playerctl -p playerctld`) starts that unit instead of a second, unmanaged
+  copy that would hold the bus name and make the unit fail.
+  `playerctl -l` never lists playerctld itself; check with
+  `busctl --user list | grep playerctld`.
 
 
 - Stale session state: `graphical-session.target` / `sway-session.target` are

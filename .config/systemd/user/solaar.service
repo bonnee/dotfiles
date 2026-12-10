@@ -1,0 +1,13 @@
+[Unit]
+Description=Solaar (Logitech device settings and gesture rules)
+Documentation=https://pwr-solaar.github.io/Solaar/
+# Replaces logid: Solaar reapplies settings when a device reconnects or wakes.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/solaar --window=hide
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

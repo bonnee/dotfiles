@@ -1,0 +1,89 @@
+# Sparse-checkout patterns for headless machines (servers): the shared CLI
+# setup (zsh, nvim, git, htop, ssh, CLI scripts) without the desktop
+# (sway, waybar, theming, desktop-only units and scripts).
+#
+# gitignore syntax, "non-cone" mode: start from everything, then exclude.
+# Apply/refresh on a machine with:
+#   dots sparse-checkout set --no-cone --stdin < ~/.config/dotfiles/headless.sparse
+# (dot-install.sh --headless does this on a fresh machine). A file added here
+# disappears from a server only after it reruns that command.
+
+/*
+
+# X11/Wayland desktop, theming, launchers, notifications
+!/.Xresources
+!/.config/alacritty/
+!/.config/dunst/
+!/.config/foot/
+!/.config/fuzzel/
+!/.config/gtk-2.0/
+!/.config/gtk-3.0/
+!/.config/i3/
+!/.config/kanshi/
+!/.config/kitty/
+!/.config/matugen/
+!/.config/rofi/
+!/.config/sway/
+!/.config/swaync/
+!/.config/swayosd/
+!/.config/uwsm/
+!/.config/waybar/
+!/.config/xfce4/
+!/.config/xsettingsd/
+!/.config/fontconfig/
+!/.config/mimeapps.list
+!/.config/env/wayland
+!/.config/env/arch23
+!/.config/env/t490
+
+# desktop apps and hardware
+!/.mozilla/
+!/.config/clight.conf
+!/.config/fancontrol/
+!/.config/kmonad/
+!/.config/organize/
+!/.config/logiops/
+!/.config/solaar/
+!/.config/phone-dash/
+!/.config/psd/
+!/.config/spotify-flags.conf
+!/.config/sunshine-phone/
+!/.local/share/applications/
+!/.local/share/hass-dash/
+
+# user units: all desktop/laptop-only except the ones re-included below
+!/.config/systemd/user/*
+/.config/systemd/user/zsh-plugins-update.*
+
+# desktop-only scripts
+!/.local/bin/autostart.sh
+!/.local/bin/blur_screen.sh
+!/.local/bin/brightness-osd
+!/.local/bin/can_dpms.sh
+!/.local/bin/can_sleep.sh
+!/.local/bin/dim-screen.sh
+!/.local/bin/dropwin
+!/.local/bin/gamepad-idle-reset.py
+!/.local/bin/import-gsettings
+!/.local/bin/keeb.sh
+!/.local/bin/lmhostid
+!/.local/bin/lockw.sh
+!/.local/bin/lockx.sh
+!/.local/bin/lowbat_notify.sh
+!/.local/bin/moonlight-ps3
+!/.local/bin/moving-out
+!/.local/bin/osd
+!/.local/bin/phone-dash-*
+!/.local/bin/pwrmenu.sh
+!/.local/bin/reset_mbox2.sh
+!/.local/bin/santino*
+!/.local/bin/screenshot_menu.sh
+!/.local/bin/sd-recover
+!/.local/bin/steam-lutris-game
+!/.local/bin/sunshine-bigpicture
+!/.local/bin/swayidle_tick.sh
+!/.local/bin/term
+!/.local/bin/timew-hass
+!/.local/bin/timew-menu
+!/.local/bin/volume.sh
+!/.local/bin/wallpaper-*

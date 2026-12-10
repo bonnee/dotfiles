@@ -106,7 +106,7 @@
       // No "device": the ddcciN name follows the i2c bus number, which can change.
       "format": "{icon} {percent}%",
       "format-icons": ["󰃞", "󰃟", "󰃠"],
-      "scroll-step": 5,
+      "scroll-step": 10,
       "tooltip-format": "Monitor brightness {percent}%"
     },
     "group/audio": {

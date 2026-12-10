@@ -1,0 +1,22 @@
+%YAML 1.3
+---
+# Gesture button (held) + movement; ported from logiops. The button itself
+# does nothing.
+- MouseGesture: Mouse Left
+- KeyPress: [Super_L, Shift_L, Tab]
+...
+---
+- MouseGesture: Mouse Right
+- KeyPress: [Super_L, Tab]
+...
+---
+# Thumb wheel: diverted (thumb-scroll-mode) and re-emitted through Solaar's
+# own input device, which sway's scroll_factor for the Bolt receiver (set for
+# the hi-res main wheel) does not touch.
+- Test: thumb_wheel_up
+- MouseScroll: [-1, 0]
+...
+---
+- Test: thumb_wheel_down
+- MouseScroll: [1, 0]
+...

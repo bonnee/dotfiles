@@ -82,7 +82,10 @@ profile dell_and_tv_lg {
 profile desk_phone {
   output 'LG Electronics M2362D 0x01010101' mode 1920x1080@60 position 0,180 scale 1
   output 'Dell Inc. DELL S2721DGF J129T83' mode 2560x1440@143.912 position 1920,0 scale 1
-  output HEADLESS-1 position 3325,1440 scale 3.70 transform normal
+  # Scale 2 (1170x540 logical): apps get usable room on the small screen. It
+  # doesn't match the phone's physical size, so the pointer jumps a bit when
+  # crossing from/to the Dell (accepted, 2026-12-04; 3.70 matched it).
+  output HEADLESS-1 position 3325,1440 scale 2 transform normal
 }
 
 profile {

@@ -17,8 +17,13 @@ TimeoutStartSec=3min
 
 # --disable About: this shared OneDrive folder returns no quota, and the
 # mount's statfs then hung, blocking df and the VFS (seen 2026-12-04).
+# --timeout/--contimeout/--low-level-retries: fail fast on stalled Graph
+# requests after suspend instead of hanging every stat (seen 2026-12-11 on rtitaly).
 ExecStart=/usr/bin/rclone mount fabrizio:RT_CAD %h/RT/CAD \
   --vfs-cache-mode full \
+  --timeout 30s \
+  --contimeout 10s \
+  --low-level-retries 3 \
   --disable About \
   --vfs-cache-max-size 10G \
   --vfs-fast-fingerprint \

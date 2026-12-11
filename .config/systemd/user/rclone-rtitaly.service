@@ -15,8 +15,16 @@ ExecStartPre=/usr/bin/mkdir -p %h/RT/Italy
 ExecStartPre=/bin/sh -c 'until getent ahosts graph.microsoft.com >/dev/null; do sleep 2; done'
 TimeoutStartSec=3min
 
+# --disable About: shared OneDrive folder, statfs can hang (same as rtcad).
+# --timeout/--contimeout/--low-level-retries: after suspend or a network
+# change Graph requests stalled forever and every stat of the mount (file
+# picker, df) hung with them (seen 2026-12-11). Fail fast instead.
 ExecStart=/usr/bin/rclone mount rtitaly: %h/RT/Italy \
   --vfs-cache-mode full \
+  --disable About \
+  --timeout 30s \
+  --contimeout 10s \
+  --low-level-retries 3 \
   --vfs-cache-max-size 10G \
   --vfs-fast-fingerprint \
   --dir-cache-time 5m \

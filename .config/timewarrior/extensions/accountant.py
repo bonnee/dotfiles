@@ -76,8 +76,6 @@ def main():
             rows.append((cfg.get(f"reports.accountant.label.{tag}", tag), hours, rate_of(tag)))
     total = sum(h for _, h, _ in rows)
     amount = sum(h * r for _, h, r in rows)
-    rates = {r for _, _, r in rows}
-    single_rate = rates.pop() if len(rates) == 1 else None
 
     # Period: report range in local time (end is exclusive).
     start = ts(cfg["temp.report.start"]).astimezone()
@@ -96,19 +94,14 @@ def main():
 
     fmt_h = lambda h: f"{h:g}"
     fmt_eur = lambda x: f"€ {x:,.2f}"
-    # One rate for everything: two columns, rate in the total line.
-    # Mixed rates: a third EUR/h column, total is the sum per project.
-    mixed = single_rate is None
-    rate_td = lambda text="": f"<td>{text}</td>" if mixed else ""
     body_rows = "".join(
         f'<tr class="{"a" if n % 2 == 0 else "b"}"><td>{html.escape(name)}</td>'
-        f"{rate_td(f'{r:g}')}<td>{fmt_h(h)}</td></tr>"
+        f"<td>{r:g}</td><td>{fmt_h(h)}</td></tr>"
         for n, (name, h, r) in enumerate(rows))
-    paid_label = "To be paid" if mixed else f"To be paid (@{single_rate:g}EUR/h)"
     page = f"""<!doctype html><meta charset="utf-8"><style>
 @page {{ size: A4; margin: 2cm; }}
 body {{ font: 10pt "Liberation Sans", Arial, sans-serif; }}
-table {{ border-collapse: collapse; width: {"10" if mixed else "8"}cm; }}
+table {{ border-collapse: collapse; width: 10cm; }}
 td {{ padding: 1px 3px; }} td:not(:first-child) {{ text-align: right; }}
 .period td {{ background: #5eb91e; }}
 .gap td {{ height: 1em; }}
@@ -116,12 +109,12 @@ td {{ padding: 1px 3px; }} td:not(:first-child) {{ text-align: right; }}
 .a td {{ background: #ffff6d; }} .b td {{ background: #ffd320; }}
 .tot td {{ background: #eaa100; font-weight: bold; }}
 </style><table>
-<tr class="period"><td>{period[0]}</td>{rate_td()}<td>{period[1]}</td></tr>
-<tr class="gap"><td></td>{rate_td()}<td></td></tr>
-<tr class="head"><td>Project</td>{rate_td("EUR/h")}<td>Hours</td></tr>
+<tr class="period"><td>{period[0]}</td><td></td><td>{period[1]}</td></tr>
+<tr class="gap"><td></td><td></td><td></td></tr>
+<tr class="head"><td>Project</td><td>EUR/h</td><td>Hours</td></tr>
 {body_rows}
-<tr class="tot"><td>Worked hours</td>{rate_td()}<td>{fmt_h(total)}</td></tr>
-<tr class="tot"><td>{paid_label}</td>{rate_td()}<td>{fmt_eur(amount)}</td></tr>
+<tr class="tot"><td>Worked hours</td><td></td><td>{fmt_h(total)}</td></tr>
+<tr class="tot"><td>To be paid</td><td></td><td>{fmt_eur(amount)}</td></tr>
 </table>"""
 
     if os.path.exists(out) and opt("overwrite") not in ("yes", "on", "1", "true"):
@@ -139,7 +132,7 @@ td {{ padding: 1px 3px; }} td:not(:first-child) {{ text-align: right; }}
     # Plain-text summary to the terminal too.
     print(f"{period[0]} {period[1]}".strip())
     for name, h, r in rows:
-        print(f"  {name:<20}{fmt_h(h):>8}" + (f"  @{r:g}/h" if mixed else ""))
+        print(f"  {name:<20}{fmt_h(h):>8}  @{r:g}/h")
     print(f"  {'Worked hours':<20}{fmt_h(total):>8}")
     print(f"  {'To be paid':<20}{fmt_eur(amount):>12}")
     print(f"\nWrote {out}")

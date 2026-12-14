@@ -59,6 +59,7 @@ window#waybar.hidden {
 #mode, 
 #idle_inhibitor, 
 #bluetooth,
+#upower,
 #temperature, 
 #custom-fan, 
 #custom-rclone,
@@ -300,6 +301,12 @@ window#waybar.hidden {
 }
 #bluetooth.connected {
   color: @accent;
+}
+
+/* upower#gamepad-*: its label is ellipsizable and collapses to "…" when the
+   window title fills the bar; reserve room for "󰊴 100%" */
+#upower label {
+  min-width: 64px;
 }
 
 /* idle inhibitor: plain while off (normal), red while it keeps the screen awake */

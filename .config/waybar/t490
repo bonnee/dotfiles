@@ -4,7 +4,7 @@
     "position": "bottom",
     "modules-left": ["sway/workspaces","sway/mode","sway/window"],
     "modules-center": [],
-    "modules-right": ["tray","bluetooth","idle_inhibitor","custom/timew","group/audio","cpu","temperature","custom/fan","load","memory","group/power","custom/rclone","clock","custom/notification"],
+    "modules-right": ["tray","bluetooth","upower#gamepad-ps","upower#gamepad-switch","idle_inhibitor","custom/timew","group/audio","cpu","temperature","custom/fan","load","memory","group/power","custom/rclone","clock","custom/notification"],
     "sway/window": {
         "max-length": 192
     },
@@ -181,6 +181,22 @@
       "format": "{}",
       "interval": 10,
       "exec": "$HOME/.config/waybar/scripts/fan.sh"
+    },
+    "upower#gamepad-ps": {
+      "model": "Wireless Controller",
+      "show-icon": false,
+      "hide-if-empty": true,
+      "format": "󰊴 {percentage}",
+      "format-alt": "󰊴 {percentage}",
+      "tooltip-format": "{model}: {percentage}"
+    },
+    "upower#gamepad-switch": {
+      "model": "Pro Controller",
+      "show-icon": false,
+      "hide-if-empty": true,
+      "format": "󰊴 {percentage}",
+      "format-alt": "󰊴 {percentage}",
+      "tooltip-format": "{model}: {percentage}"
     },
     "bluetooth": {
       "format": "󰂯",

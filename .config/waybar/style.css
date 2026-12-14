@@ -59,6 +59,7 @@ window#waybar.hidden {
 #mode, 
 #idle_inhibitor, 
 #bluetooth,
+#upower,
 #temperature, 
 #custom-fan, 
 #custom-rclone,
